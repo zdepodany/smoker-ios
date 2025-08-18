@@ -96,27 +96,38 @@ final class SmokeViewModel: ObservableObject {
         let sort = NSSortDescriptor(key: "date", ascending: true)
         query.sortDescriptors = [sort]
         
-        container.privateCloudDatabase.perform(query, inZoneWith: nil) { [weak self] records, error in
-            if let error = error {
-                print("CloudKit fetch error: \(error)")
-                completion?(false, error.localizedDescription)
-                return
-            }
-            guard let records = records else {
-                completion?(false, "Neznámá chyba při načítání z iCloudu.")
-                return
-            }
-            let mapped = records.compactMap { rec -> CigaretteRecord? in
-                guard let idStr = rec["id"] as? String,
-                      let uuid = UUID(uuidString: idStr),
-                      let date = rec["date"] as? Date
-                else { return nil }
-                return CigaretteRecord(id: uuid, date: date)
-            }
-            DispatchQueue.main.async {
-                self?.records = mapped
-                self?.save()
-                completion?(true, nil)
+        container.privateCloudDatabase.fetch(
+            withQuery: query,
+            inZoneWith: nil,
+            desiredKeys: ["id", "date"],
+            resultsLimit: CKQueryOperation.maximumResults
+        ) { result in
+            switch result {
+            case .success(let match):
+                var fetchedRecords: [CigaretteRecord] = []
+                for (_, recordResult) in match.matchResults {
+                    switch recordResult {
+                    case .success(let ckRecord):
+                        if let idStr = ckRecord["id"] as? String,
+                           let uuid = UUID(uuidString: idStr),
+                           let date = ckRecord["date"] as? Date {
+                            let record = CigaretteRecord(id: uuid, date: date)
+                            fetchedRecords.append(record)
+                        }
+                    case .failure(let error):
+                        print("Record fetch error: \(error)")
+                    }
+                }
+                DispatchQueue.main.async { [weak self] in
+                    self?.records = fetchedRecords
+                    self?.save()
+                    completion?(true, nil)
+                }
+            case .failure(let error):
+                DispatchQueue.main.async {
+                    print("CloudKit fetch error: \(error)")
+                    completion?(false, error.localizedDescription)
+                }
             }
         }
     }
@@ -124,11 +135,23 @@ final class SmokeViewModel: ObservableObject {
     private func deleteAllFromCloud(records: [CigaretteRecord]) {
         let recordIDs = records.map { CKRecord.ID(recordName: $0.id.uuidString) }
         let op = CKModifyRecordsOperation(recordsToSave: nil, recordIDsToDelete: recordIDs)
-        op.modifyRecordsCompletionBlock = { _, deleted, error in
+        
+        op.perRecordCompletionBlock = { recordOrID, error in
             if let error = error {
+                print("CloudKit delete error for \(String(describing: recordOrID)): \(error)")
+            }
+        }
+        
+        op.modifyRecordsResultBlock = { result in
+            switch result {
+            case .success:
+                // All deletes succeeded
+                break
+            case .failure(let error):
                 print("CloudKit delete error: \(error)")
             }
         }
+        
         container.privateCloudDatabase.add(op)
     }
     

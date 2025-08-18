@@ -43,7 +43,7 @@ struct SettingsView: View {
                 viewModel.resetAll()
             }
         }
-        .onChange(of: viewModel.syncErrorMessage) { newValue in
+        .onChange(of: viewModel.syncErrorMessage) { _, newValue in
             showSyncErrorAlert = newValue != nil
         }
         .alert("Chyba synchronizace", isPresented: $showSyncErrorAlert, presenting: viewModel.syncErrorMessage) { _ in
