@@ -61,6 +61,17 @@ struct StatsView: View {
         guard !chartData.isEmpty else { return 0 }
         return Double(total) / Double(chartData.count)
     }
+    
+    private var totalCigarettes: Int {
+        viewModel.records.count
+    }
+    private var totalPacks: Double {
+        guard viewModel.cigarettesPerPack > 0 else { return 0 }
+        return Double(totalCigarettes) / Double(viewModel.cigarettesPerPack)
+    }
+    private var totalSpent: Double {
+        totalPacks * viewModel.packPrice
+    }
 
     var body: some View {
         List {
@@ -129,6 +140,16 @@ struct StatsView: View {
                     Spacer()
                     Text(String(format: "%.1f", average))
                 }
+                HStack {
+                    Text("Prokouřené peníze")
+                    Spacer()
+                    Text(String(format: "%.0f Kč", totalSpent))
+                }
+                HStack {
+                    Text("Počet krabiček")
+                    Spacer()
+                    Text(String(format: "%.2f", totalPacks))
+                }
             }
         }
         .listStyle(.insetGrouped)
@@ -156,3 +177,4 @@ fileprivate extension DateFormatter {
 #Preview {
     StatsView(viewModel: SmokeViewModel())
 }
+
