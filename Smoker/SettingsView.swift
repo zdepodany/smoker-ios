@@ -2,17 +2,34 @@ import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var viewModel: SmokeViewModel
-    @State private var showResetAlert = false
     @State private var showSyncErrorAlert = false
-    
+
     var body: some View {
         Form {
-            Section {
-                Button(role: .destructive) {
-                    showResetAlert = true
-                } label: {
-                    Text("Vymazat vše")
+            Section(header: Text("Denní limit")) {
+                Toggle(isOn: $viewModel.isDailyLimitEnabled) {
+                    Text("Používat denní limit")
                 }
+                if viewModel.isDailyLimitEnabled {
+                    Stepper(value: $viewModel.dailyLimit, in: 1...100) {
+                        HStack {
+                            Text("Denní limit")
+                            Spacer()
+                            Text("\(viewModel.dailyLimit)")
+                                .monospacedDigit()
+                                .foregroundColor(.accentColor)
+                        }
+                    }
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    
+                    Text("Zadejte maximální počet cigaret na den. Aplikace vás upozorní, pokud se limitu blížíte.")
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+            }
+
+            Section {
                 Button {
                     viewModel.syncWithCloud()
                 } label: {
@@ -32,17 +49,10 @@ struct SettingsView: View {
                     }
                 }
                 .disabled(viewModel.isSyncing)
-            } footer: {
-                Text("Tato akce smaže veškerou historii.")
             }
         }
         .navigationTitle("Nastavení")
-        .alert("Opravdu chcete smazat všechna data?", isPresented: $showResetAlert) {
-            Button("Zrušit", role: .cancel) {}
-            Button("Smazat vše", role: .destructive) {
-                viewModel.resetAll()
-            }
-        }
+        .animation(.default, value: viewModel.isDailyLimitEnabled)
         .onChange(of: viewModel.syncErrorMessage) { _, newValue in
             showSyncErrorAlert = newValue != nil
         }

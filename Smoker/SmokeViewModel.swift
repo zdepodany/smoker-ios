@@ -7,15 +7,35 @@ final class SmokeViewModel: ObservableObject {
     @Published var isSyncing = false
     @Published var syncSuccess: Bool? = nil
     @Published var syncErrorMessage: String? = nil
+
+    // Nové property pro denní limit a jeho zapnutí/vypnutí
+    @Published var dailyLimit: Int {
+        didSet {
+            UserDefaults.standard.set(dailyLimit, forKey: "DailyLimit")
+        }
+    }
+    @Published var isDailyLimitEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(isDailyLimitEnabled, forKey: "IsDailyLimitEnabled")
+        }
+    }
     
     private let storageKey = "CigaretteRecords"
     private let container = CKContainer(identifier: "iCloud.Smoker")
     private let recordType = "CigaretteRecord"
     
     init() {
+        // Načíst nebo nastavit výchozí hodnoty
+        let savedLimit = UserDefaults.standard.object(forKey: "DailyLimit") as? Int
+        self.dailyLimit = savedLimit ?? 10
+        let savedEnabled = UserDefaults.standard.object(forKey: "IsDailyLimitEnabled") as? Bool
+        self.isDailyLimitEnabled = savedEnabled ?? true
+        
         load()
         fetchFromCloud()
     }
+    
+    // ... (zbytek kódu beze změny)
     
     func addCigarette() {
         addCigarette(at: Date())
@@ -196,4 +216,3 @@ final class SmokeViewModel: ObservableObject {
         records.count
     }
 }
-
