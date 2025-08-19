@@ -53,3 +53,7 @@ struct SettingsView: View {
         }
     }
 }
+
+#Preview {
+    SettingsView(viewModel: SmokeViewModel())
+}

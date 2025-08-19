@@ -18,10 +18,22 @@ final class SmokeViewModel: ObservableObject {
     }
     
     func addCigarette() {
-        let record = CigaretteRecord(id: UUID(), date: Date())
+        addCigarette(at: Date())
+    }
+    
+    func addCigarette(at date: Date) {
+        let record = CigaretteRecord(id: UUID(), date: date)
         records.append(record)
         save()
         saveToCloud(record)
+    }
+    
+    func updateCigarette(_ record: CigaretteRecord, to newDate: Date) {
+        guard let idx = records.firstIndex(where: { $0.id == record.id }) else { return }
+        let updated = CigaretteRecord(id: record.id, date: newDate)
+        records[idx] = updated
+        save()
+        updateCloudRecord(updated)
     }
     
     func deleteCigarette(_ record: CigaretteRecord) {
@@ -65,6 +77,22 @@ final class SmokeViewModel: ObservableObject {
         container.privateCloudDatabase.save(ckRecord) { savedRecord, error in
             if let error = error {
                 print("CloudKit save error: \(error)")
+            }
+        }
+    }
+    
+    private func updateCloudRecord(_ record: CigaretteRecord) {
+        let recordID = CKRecord.ID(recordName: record.id.uuidString)
+        container.privateCloudDatabase.fetch(withRecordID: recordID) { (ckRecord, error) in
+            guard let ckRecord = ckRecord, error == nil else {
+                print("CloudKit fetch for update error: \(String(describing: error))")
+                return
+            }
+            ckRecord["date"] = record.date as NSDate
+            self.container.privateCloudDatabase.save(ckRecord) { saved, error in
+                if let error = error {
+                    print("CloudKit update error: \(error)")
+                }
             }
         }
     }
@@ -168,3 +196,4 @@ final class SmokeViewModel: ObservableObject {
         records.count
     }
 }
+
