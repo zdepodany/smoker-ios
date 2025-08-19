@@ -52,6 +52,14 @@ struct CounterView: View {
         }
     }
     
+    // MARK: - Haptic helper
+    private func triggerHaptic() {
+#if canImport(UIKit)
+        let generator = UIImpactFeedbackGenerator(style: .light)
+        generator.impactOccurred()
+#endif
+    }
+
     var body: some View {
         VStack {
             Spacer()
@@ -74,6 +82,7 @@ struct CounterView: View {
             HStack(spacing: 16) {
                 if viewModel.todayCount > 0 {
                     Button(action: {
+                        triggerHaptic()
                         viewModel.removeLastCigarette()
                     }) {
                         HStack {
@@ -91,6 +100,7 @@ struct CounterView: View {
                 }
                 
                 Button(action: {
+                    triggerHaptic()
                     viewModel.addCigarette()
                 }) {
                     HStack {
