@@ -19,6 +19,18 @@ final class SmokeViewModel: ObservableObject {
             UserDefaults.standard.set(isDailyLimitEnabled, forKey: "IsDailyLimitEnabled")
         }
     }
+
+    // Nové property pro cenu a počet cigaret v krabičce
+    @Published var packPrice: Double {
+        didSet {
+            UserDefaults.standard.set(packPrice, forKey: "PackPrice")
+        }
+    }
+    @Published var cigarettesPerPack: Int {
+        didSet {
+            UserDefaults.standard.set(cigarettesPerPack, forKey: "CigarettesPerPack")
+        }
+    }
     
     private let storageKey = "CigaretteRecords"
     private let container = CKContainer(identifier: "iCloud.Smoker")
@@ -30,6 +42,12 @@ final class SmokeViewModel: ObservableObject {
         self.dailyLimit = savedLimit ?? 10
         let savedEnabled = UserDefaults.standard.object(forKey: "IsDailyLimitEnabled") as? Bool
         self.isDailyLimitEnabled = savedEnabled ?? true
+
+        let savedPackPrice = UserDefaults.standard.object(forKey: "PackPrice") as? Double
+        self.packPrice = savedPackPrice ?? 120.0
+
+        let savedCigsPerPack = UserDefaults.standard.object(forKey: "CigarettesPerPack") as? Int
+        self.cigarettesPerPack = savedCigsPerPack ?? 20
         
         load()
         fetchFromCloud()
@@ -216,3 +234,4 @@ final class SmokeViewModel: ObservableObject {
         records.count
     }
 }
+
