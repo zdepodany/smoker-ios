@@ -16,12 +16,20 @@ struct ContentView: View {
             .tag(0)
             
             NavigationView {
+                StatsView(viewModel: viewModel)
+            }
+            .tabItem {
+                Label("Statistiky", systemImage: "chart.bar.xaxis")
+            }
+            .tag(1)
+            
+            NavigationView {
                 HistoryView(viewModel: viewModel)
             }
             .tabItem {
                 Label("Historie", systemImage: "clock.arrow.circlepath")
             }
-            .tag(1)
+            .tag(2)
             
             NavigationView {
                 SettingsView(viewModel: viewModel)
@@ -29,7 +37,7 @@ struct ContentView: View {
             .tabItem {
                 Label("Nastavení", systemImage: "gear")
             }
-            .tag(2)
+            .tag(3)
         }
     }
 }
