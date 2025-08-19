@@ -30,21 +30,23 @@ struct CounterView: View {
             Spacer()
             
             HStack(spacing: 16) {
-                Button(action: {
-                    viewModel.removeLastCigarette()
-                }) {
-                    HStack {
-                        Image(systemName: "minus.circle.fill")
-                        Text("Odebrat")
+                if viewModel.todayCount > 0 {
+                    Button(action: {
+                        viewModel.removeLastCigarette()
+                    }) {
+                        HStack {
+                            Image(systemName: "minus.circle.fill")
+                            Text("Odebrat")
+                        }
+                        .padding(10)
+                        .frame(maxWidth: .infinity)
                     }
-                    .padding(10)
-                    .frame(maxWidth: .infinity)
+                    .font(.system(.body, design: .rounded))
+                    .buttonStyle(.glassProminent)
+                    .tint(Color.red)
+                    .foregroundStyle(Color.white)
+                    .transition(.scale.combined(with: .opacity))
                 }
-                .disabled(viewModel.allTimeCount == 0)
-                .font(.system(.body, design: .rounded))
-                .buttonStyle(.glassProminent)
-                .tint(Color.red)
-                .foregroundStyle(Color.white)
                 
                 Button(action: {
                     viewModel.addCigarette()
@@ -62,6 +64,10 @@ struct CounterView: View {
                 .foregroundStyle(Color.white)
             }
             .padding()
+            .animation(
+                .spring(response: 0.4, dampingFraction: 0.5, blendDuration: 0.3),
+                value: viewModel.todayCount
+            )
         }
     }
 }
