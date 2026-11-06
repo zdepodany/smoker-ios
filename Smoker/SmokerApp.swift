@@ -1,10 +1,4 @@
-//
-//  SmokerApp.swift
-//  Smoker
-//
-//  Created by Zdeněk Podaný on 16.08.2025.
-//
-
+// Tento soubor smí být pouze v hlavní aplikaci – NE v widget targetu!
 import SwiftUI
 
 @main

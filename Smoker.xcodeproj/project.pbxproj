@@ -6,14 +6,66 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		33108E622E549A28004FAEAA /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 33108E612E549A28004FAEAA /* WidgetKit.framework */; };
+		33108E642E549A28004FAEAA /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 33108E632E549A28004FAEAA /* SwiftUI.framework */; };
+		33108E732E549A29004FAEAA /* SmokerWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 33108E5F2E549A28004FAEAA /* SmokerWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		33108E712E549A29004FAEAA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 330A7A082E506B0900B1F17F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 33108E5E2E549A28004FAEAA;
+			remoteInfo = SmokerWidgetExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		33108E782E549A29004FAEAA /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				33108E732E549A29004FAEAA /* SmokerWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		330A7A102E506B0900B1F17F /* Smoker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Smoker.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		33108E5F2E549A28004FAEAA /* SmokerWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SmokerWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		33108E612E549A28004FAEAA /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		33108E632E549A28004FAEAA /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		33108E792E549AC1004FAEAA /* SmokerWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SmokerWidgetExtension.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		33108E742E549A29004FAEAA /* Exceptions for "SmokerWidget" folder in "SmokerWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 33108E5E2E549A28004FAEAA /* SmokerWidgetExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		330A7A122E506B0900B1F17F /* Smoker */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Smoker;
+			sourceTree = "<group>";
+		};
+		33108E652E549A28004FAEAA /* SmokerWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				33108E742E549A29004FAEAA /* Exceptions for "SmokerWidget" folder in "SmokerWidgetExtension" target */,
+			);
+			path = SmokerWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -26,13 +78,25 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		33108E5C2E549A28004FAEAA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				33108E642E549A28004FAEAA /* SwiftUI.framework in Frameworks */,
+				33108E622E549A28004FAEAA /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		330A7A072E506B0900B1F17F = {
 			isa = PBXGroup;
 			children = (
+				33108E792E549AC1004FAEAA /* SmokerWidgetExtension.entitlements */,
 				330A7A122E506B0900B1F17F /* Smoker */,
+				33108E652E549A28004FAEAA /* SmokerWidget */,
+				33108E602E549A28004FAEAA /* Frameworks */,
 				330A7A112E506B0900B1F17F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,8 +105,18 @@
 			isa = PBXGroup;
 			children = (
 				330A7A102E506B0900B1F17F /* Smoker.app */,
+				33108E5F2E549A28004FAEAA /* SmokerWidgetExtension.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		33108E602E549A28004FAEAA /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				33108E612E549A28004FAEAA /* WidgetKit.framework */,
+				33108E632E549A28004FAEAA /* SwiftUI.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -55,10 +129,12 @@
 				330A7A0C2E506B0900B1F17F /* Sources */,
 				330A7A0D2E506B0900B1F17F /* Frameworks */,
 				330A7A0E2E506B0900B1F17F /* Resources */,
+				33108E782E549A29004FAEAA /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				33108E722E549A29004FAEAA /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				330A7A122E506B0900B1F17F /* Smoker */,
@@ -69,6 +145,28 @@
 			productName = Smoker;
 			productReference = 330A7A102E506B0900B1F17F /* Smoker.app */;
 			productType = "com.apple.product-type.application";
+		};
+		33108E5E2E549A28004FAEAA /* SmokerWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 33108E752E549A29004FAEAA /* Build configuration list for PBXNativeTarget "SmokerWidgetExtension" */;
+			buildPhases = (
+				33108E5B2E549A28004FAEAA /* Sources */,
+				33108E5C2E549A28004FAEAA /* Frameworks */,
+				33108E5D2E549A28004FAEAA /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				33108E652E549A28004FAEAA /* SmokerWidget */,
+			);
+			name = SmokerWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = SmokerWidgetExtension;
+			productReference = 33108E5F2E549A28004FAEAA /* SmokerWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -81,6 +179,9 @@
 				LastUpgradeCheck = 2600;
 				TargetAttributes = {
 					330A7A0F2E506B0900B1F17F = {
+						CreatedOnToolsVersion = 26.0;
+					};
+					33108E5E2E549A28004FAEAA = {
 						CreatedOnToolsVersion = 26.0;
 					};
 				};
@@ -100,12 +201,20 @@
 			projectRoot = "";
 			targets = (
 				330A7A0F2E506B0900B1F17F /* Smoker */,
+				33108E5E2E549A28004FAEAA /* SmokerWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		330A7A0E2E506B0900B1F17F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		33108E5D2E549A28004FAEAA /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +231,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		33108E5B2E549A28004FAEAA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		33108E722E549A29004FAEAA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 33108E5E2E549A28004FAEAA /* SmokerWidgetExtension */;
+			targetProxy = 33108E712E549A29004FAEAA /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		330A7A192E506B0A00B1F17F /* Debug */ = {
@@ -267,6 +391,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = cz.zdenda.Smoker;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -275,7 +400,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -300,6 +425,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = cz.zdenda.Smoker;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -308,7 +434,69 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		33108E762E549A29004FAEAA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = SmokerWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = QXPR3K97XX;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SmokerWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = SmokerWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cz.zdenda.Smoker.SmokerWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		33108E772E549A29004FAEAA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = SmokerWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = QXPR3K97XX;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SmokerWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = SmokerWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cz.zdenda.Smoker.SmokerWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -329,6 +517,15 @@
 			buildConfigurations = (
 				330A7A1C2E506B0A00B1F17F /* Debug */,
 				330A7A1D2E506B0A00B1F17F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		33108E752E549A29004FAEAA /* Build configuration list for PBXNativeTarget "SmokerWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				33108E762E549A29004FAEAA /* Debug */,
+				33108E772E549A29004FAEAA /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

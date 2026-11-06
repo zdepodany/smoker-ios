@@ -1,6 +1,7 @@
 import Foundation
 import Combine
 import CloudKit
+import WidgetKit
 
 final class SmokeViewModel: ObservableObject {
     @Published private(set) var records: [CigaretteRecord] = []
@@ -11,61 +12,68 @@ final class SmokeViewModel: ObservableObject {
     // Nové property pro denní limit a jeho zapnutí/vypnutí
     @Published var dailyLimit: Int {
         didSet {
-            UserDefaults.standard.set(dailyLimit, forKey: "DailyLimit")
+            userDefaults.set(dailyLimit, forKey: "DailyLimit")
+            reloadWidgets()
         }
     }
     @Published var isDailyLimitEnabled: Bool {
         didSet {
-            UserDefaults.standard.set(isDailyLimitEnabled, forKey: "IsDailyLimitEnabled")
+            userDefaults.set(isDailyLimitEnabled, forKey: "IsDailyLimitEnabled")
+            reloadWidgets()
         }
     }
 
     // Nové property pro cenu a počet cigaret v krabičce
     @Published var packPrice: Double {
         didSet {
-            UserDefaults.standard.set(packPrice, forKey: "PackPrice")
+            userDefaults.set(packPrice, forKey: "PackPrice")
+            reloadWidgets()
         }
     }
     @Published var cigarettesPerPack: Int {
         didSet {
-            UserDefaults.standard.set(cigarettesPerPack, forKey: "CigarettesPerPack")
+            userDefaults.set(cigarettesPerPack, forKey: "CigarettesPerPack")
+            reloadWidgets()
         }
     }
-    
+
     private let storageKey = "CigaretteRecords"
     private let container = CKContainer(identifier: "iCloud.Smoker")
     private let recordType = "CigaretteRecord"
-    
+
+    // Použití App Group UserDefaults
+    private let userDefaults = UserDefaults(suiteName: "group.com.zdepodany.smoker")!
+
     init() {
+        Self.migrateLegacyDefaults(to: userDefaults)
+
         // Načíst nebo nastavit výchozí hodnoty
-        let savedLimit = UserDefaults.standard.object(forKey: "DailyLimit") as? Int
+        let savedLimit = userDefaults.object(forKey: "DailyLimit") as? Int
         self.dailyLimit = savedLimit ?? 10
-        let savedEnabled = UserDefaults.standard.object(forKey: "IsDailyLimitEnabled") as? Bool
+        let savedEnabled = userDefaults.object(forKey: "IsDailyLimitEnabled") as? Bool
         self.isDailyLimitEnabled = savedEnabled ?? true
 
-        let savedPackPrice = UserDefaults.standard.object(forKey: "PackPrice") as? Double
+        let savedPackPrice = userDefaults.object(forKey: "PackPrice") as? Double
         self.packPrice = savedPackPrice ?? 120.0
 
-        let savedCigsPerPack = UserDefaults.standard.object(forKey: "CigarettesPerPack") as? Int
+        let savedCigsPerPack = userDefaults.object(forKey: "CigarettesPerPack") as? Int
         self.cigarettesPerPack = savedCigsPerPack ?? 20
-        
+
         load()
         fetchFromCloud()
     }
-    
-    // ... (zbytek kódu beze změny)
-    
+
     func addCigarette() {
         addCigarette(at: Date())
     }
-    
+
     func addCigarette(at date: Date) {
         let record = CigaretteRecord(id: UUID(), date: date)
         records.append(record)
         save()
         saveToCloud(record)
     }
-    
+
     func updateCigarette(_ record: CigaretteRecord, to newDate: Date) {
         guard let idx = records.firstIndex(where: { $0.id == record.id }) else { return }
         let updated = CigaretteRecord(id: record.id, date: newDate)
@@ -73,7 +81,7 @@ final class SmokeViewModel: ObservableObject {
         save()
         updateCloudRecord(updated)
     }
-    
+
     func deleteCigarette(_ record: CigaretteRecord) {
         if let idx = records.firstIndex(where: { $0.id == record.id }) {
             records.remove(at: idx)
@@ -81,44 +89,59 @@ final class SmokeViewModel: ObservableObject {
             deleteFromCloud(record)
         }
     }
-    
+
     func removeLastCigarette() {
         guard let last = records.sorted(by: { $0.date > $1.date }).first else { return }
         deleteCigarette(last)
     }
-    
+
     func resetAll() {
         let toDelete = records
         records.removeAll()
         save()
         deleteAllFromCloud(records: toDelete)
     }
-    
+
     private func save() {
         if let data = try? JSONEncoder().encode(records) {
-            UserDefaults.standard.set(data, forKey: storageKey)
+            userDefaults.set(data, forKey: storageKey)
+        }
+        reloadWidgets()
+    }
+
+    private func reloadWidgets() {
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// Jednorázově přenese data z původního `UserDefaults.standard` do sdíleného App Group kontejneru.
+    private static func migrateLegacyDefaults(to target: UserDefaults) {
+        let keys = ["CigaretteRecords", "DailyLimit", "IsDailyLimitEnabled", "PackPrice", "CigarettesPerPack"]
+        for key in keys where target.object(forKey: key) == nil {
+            if let value = UserDefaults.standard.object(forKey: key) {
+                target.set(value, forKey: key)
+            }
         }
     }
-    
+
     private func load() {
-        if let data = UserDefaults.standard.data(forKey: storageKey),
+        if let data = userDefaults.data(forKey: storageKey),
            let decoded = try? JSONDecoder().decode([CigaretteRecord].self, from: data) {
             records = decoded
         }
     }
-    
+
     private func saveToCloud(_ record: CigaretteRecord) {
         let ckRecord = CKRecord(recordType: recordType, recordID: CKRecord.ID(recordName: record.id.uuidString))
         ckRecord["id"] = record.id.uuidString as NSString
         ckRecord["date"] = record.date as NSDate
-        
+
         container.privateCloudDatabase.save(ckRecord) { savedRecord, error in
             if let error = error {
                 print("CloudKit save error: \(error)")
             }
         }
     }
-    
+
     private func updateCloudRecord(_ record: CigaretteRecord) {
         let recordID = CKRecord.ID(recordName: record.id.uuidString)
         container.privateCloudDatabase.fetch(withRecordID: recordID) { (ckRecord, error) in
@@ -134,7 +157,7 @@ final class SmokeViewModel: ObservableObject {
             }
         }
     }
-    
+
     private func deleteFromCloud(_ record: CigaretteRecord) {
         let recordID = CKRecord.ID(recordName: record.id.uuidString)
         container.privateCloudDatabase.delete(withRecordID: recordID) { deletedID, error in
@@ -143,7 +166,7 @@ final class SmokeViewModel: ObservableObject {
             }
         }
     }
-    
+
     func syncWithCloud() {
         isSyncing = true
         syncSuccess = nil
@@ -156,12 +179,12 @@ final class SmokeViewModel: ObservableObject {
             }
         }
     }
-    
+
     private func fetchFromCloud(completion: ((Bool, String?) -> Void)? = nil) {
         let query = CKQuery(recordType: recordType, predicate: NSPredicate(value: true))
         let sort = NSSortDescriptor(key: "date", ascending: true)
         query.sortDescriptors = [sort]
-        
+
         container.privateCloudDatabase.fetch(
             withQuery: query,
             inZoneWith: nil,
@@ -197,17 +220,17 @@ final class SmokeViewModel: ObservableObject {
             }
         }
     }
-    
+
     private func deleteAllFromCloud(records: [CigaretteRecord]) {
         let recordIDs = records.map { CKRecord.ID(recordName: $0.id.uuidString) }
         let op = CKModifyRecordsOperation(recordsToSave: nil, recordIDsToDelete: recordIDs)
-        
+
         op.perRecordCompletionBlock = { recordOrID, error in
             if let error = error {
                 print("CloudKit delete error for \(String(describing: recordOrID)): \(error)")
             }
         }
-        
+
         op.modifyRecordsResultBlock = { result in
             switch result {
             case .success:
@@ -217,21 +240,20 @@ final class SmokeViewModel: ObservableObject {
                 print("CloudKit delete error: \(error)")
             }
         }
-        
+
         container.privateCloudDatabase.add(op)
     }
-    
+
     func records(for date: Date) -> [CigaretteRecord] {
         let calendar = Calendar.current
         return records.filter { calendar.isDate($0.date, inSameDayAs: date) }
     }
-    
+
     var todayCount: Int {
         records(for: Date()).count
     }
-    
+
     var allTimeCount: Int {
         records.count
     }
 }
-
