@@ -34,6 +34,8 @@ struct SettingsView: View {
                                 .foregroundColor(.accentColor)
                         }
                     }
+                    .accessibilityLabel("Denní limit")
+                    .accessibilityValue(cigarettesText(dailyLimit))
                     .transition(.move(edge: .top).combined(with: .opacity))
                     
                     Text("Zadejte maximální počet cigaret na den. Aplikace vás upozorní, pokud se limitu blížíte.")
@@ -46,12 +48,14 @@ struct SettingsView: View {
             Section(header: Text("Cena a balení")) {
                 HStack {
                     Text("Cena za krabičku")
+                        .accessibilityHidden(true)
                     Spacer()
                     TextField("Cena", value: $packPrice, formatter: priceFormatter)
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
                         .frame(width: 80)
                         .focused($priceFieldFocused)
+                        .accessibilityLabel("Cena za krabičku v korunách")
                         .toolbar {
                             // Zobrazíme pouze pokud je pole aktivní
                             if priceFieldFocused {
@@ -66,6 +70,7 @@ struct SettingsView: View {
                         }
                     Text("Kč")
                         .foregroundColor(.secondary)
+                        .accessibilityHidden(true)
                 }
                 Stepper(value: $cigarettesPerPack, in: 1...40) {
                     HStack {
@@ -76,6 +81,8 @@ struct SettingsView: View {
                             .foregroundColor(.accentColor)
                     }
                 }
+                .accessibilityLabel("Cigaret v krabičce")
+                .accessibilityValue("\(cigarettesPerPack)")
                 .accessibilityIdentifier("CigarettesPerPackStepper")
                 .padding(.vertical, 2)
             }

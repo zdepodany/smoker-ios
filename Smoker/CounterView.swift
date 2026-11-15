@@ -26,9 +26,34 @@ struct CounterView: View {
     }
 
     /// Hodnota pro VoiceOver, např. „7 z 10, blízko limitu“.
-    private var countAccessibilityValue: String {
-        guard let status else { return cigarettesText(todayCount) }
-        return "\(todayCount) z \(dailyLimit), \(status.spokenDescription)"
+    private func countAccessibilityValue(for count: Int) -> String {
+        guard let status = LimitStatus(count: count, limit: dailyLimit, isEnabled: isDailyLimitEnabled) else {
+            return cigarettesText(count)
+        }
+        return "\(count) z \(dailyLimit), \(status.spokenDescription)"
+    }
+
+    private func addCigarette() {
+        let willExceed = isDailyLimitEnabled && dailyLimit > 0 && todayCount + 1 > dailyLimit
+        if willExceed {
+            limitExceededFeedback += 1
+        } else {
+            addFeedback += 1
+        }
+        modelContext.insert(CigaretteRecord())
+        announce("Přidáno. \(countAccessibilityValue(for: todayCount + 1))")
+    }
+
+    private func removeLastCigarette() {
+        guard let last = records.first, todayCount > 0 else { return }
+        removeFeedback += 1
+        modelContext.delete(last)
+        announce("Odebráno. \(countAccessibilityValue(for: todayCount - 1))")
+    }
+
+    /// VoiceOver jinak změnu čísla neoznámí, protože focus zůstává na tlačítku.
+    private func announce(_ message: String) {
+        AccessibilityNotification.Announcement(message).post()
     }
 
     private var lastCigaretteDate: Date? {
@@ -80,7 +105,15 @@ struct CounterView: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Dnes vykouřeno")
-            .accessibilityValue(countAccessibilityValue)
+            .accessibilityValue(countAccessibilityValue(for: todayCount))
+            // Přejetí nahoru/dolů na čísle přidá/odebere cigaretu.
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: addCigarette()
+                case .decrement: removeLastCigarette()
+                @unknown default: break
+                }
+            }
 
             // NOVÉ: decentní text s časem od poslední cigarety
             if !records.isEmpty, let since = timeSinceLastCigarette {
@@ -94,10 +127,7 @@ struct CounterView: View {
             Spacer()
             HStack(spacing: 16) {
                 if todayCount > 0 {
-                    Button(action: {
-                        removeFeedback += 1
-                        if let last = records.first { modelContext.delete(last) }
-                    }) {
+                    Button(action: removeLastCigarette) {
                         HStack {
                             Image(systemName: "minus.circle.fill")
                             Text("Odebrat")
@@ -110,16 +140,10 @@ struct CounterView: View {
                     .tint(Color.red)
                     .foregroundStyle(Color.white)
                     .transition(.scale.combined(with: .opacity))
+                    .accessibilityHint("Odebere poslední zaznamenanou cigaretu")
                 }
                 
-                Button(action: {
-                    if isDailyLimitEnabled && dailyLimit > 0 && todayCount + 1 > dailyLimit {
-                        limitExceededFeedback += 1
-                    } else {
-                        addFeedback += 1
-                    }
-                    modelContext.insert(CigaretteRecord())
-                }) {
+                Button(action: addCigarette) {
                     HStack {
                         Image(systemName: "plus.circle.fill")
                         Text("Přidat")
@@ -131,6 +155,7 @@ struct CounterView: View {
                 .fontWeight(.bold)
                 .buttonStyle(.glassProminent)
                 .foregroundStyle(Color.white)
+                .accessibilityHint("Zapíše cigaretu s aktuálním časem")
             }
             .padding()
             .animation(

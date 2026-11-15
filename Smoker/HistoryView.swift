@@ -21,6 +21,9 @@ struct HistoryView: View {
                                 Text("\(day.count)")
                                     .foregroundStyle(.secondary)
                             }
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(Text(day.start, format: .dateTime.weekday(.wide).day().month(.wide)))
+                            .accessibilityValue(cigarettesText(day.count))
                         }
                     }
                 }
@@ -35,6 +38,7 @@ struct HistoryView: View {
                 } label: {
                     Label("Přidat", systemImage: "plus")
                 }
+                .accessibilityHint("Zapíše cigaretu s vybraným časem")
             }
         }
         .sheet(isPresented: $showingAddSheet) {
@@ -100,8 +104,10 @@ struct DayDetailView: View {
                             .foregroundStyle(.secondary)
                             .imageScale(.small)
                             .fontWeight(.semibold)
+                            .accessibilityHidden(true)
                     }
                 }
+                .accessibilityHint("Upraví čas cigarety")
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                     Button(role: .destructive) {
                         modelContext.delete(record)
