@@ -47,7 +47,10 @@ struct Provider: TimelineProvider {
 }
 
 struct SmokerWidgetEntryView: View {
+    @Environment(\.widgetFamily) private var family
     var entry: SmokerEntry
+
+    private var hasLimit: Bool { entry.isLimitEnabled && entry.dailyLimit > 0 }
 
     private var countColor: Color {
         guard entry.isLimitEnabled, entry.dailyLimit > 0 else { return .primary }
@@ -59,6 +62,62 @@ struct SmokerWidgetEntryView: View {
     }
 
     var body: some View {
+        switch family {
+        case .accessoryCircular: circular
+        case .accessoryRectangular: rectangular
+        case .accessoryInline: inline
+        default: small
+        }
+    }
+
+    private var circular: some View {
+        Group {
+            if hasLimit {
+                Gauge(value: Double(min(entry.todayCount, entry.dailyLimit)), in: 0...Double(entry.dailyLimit)) {
+                    Image("custom.cigarette")
+                } currentValueLabel: {
+                    Text("\(entry.todayCount)")
+                }
+                .gaugeStyle(.accessoryCircular)
+            } else {
+                ZStack {
+                    AccessoryWidgetBackground()
+                    Text("\(entry.todayCount)").font(.title.bold())
+                }
+            }
+        }
+    }
+
+    private var rectangular: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Dnes").font(.caption).foregroundStyle(.secondary)
+                // Počet velký, limit menší vedle něj – jinak se dlouhý text ořezává.
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text("\(entry.todayCount)")
+                        .font(.title.bold())
+                        .contentTransition(.numericText())
+                    if hasLimit {
+                        Text("z \(entry.dailyLimit)")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            }
+            Spacer(minLength: 0)
+            Button(intent: AddCigaretteIntent()) {
+                Image(systemName: "plus")
+            }
+        }
+    }
+
+    private var inline: some View {
+        Text(hasLimit ? "Dnes \(entry.todayCount) z \(entry.dailyLimit)" : "Dnes \(entry.todayCount)")
+    }
+
+    private var small: some View {
         VStack(spacing: 2) {
             Text("Dnes")
                 .font(.caption)
@@ -94,8 +153,20 @@ struct SmokerWidget: Widget {
         }
         .configurationDisplayName("Dnešní cigarety")
         .description("Počet dnes vykouřených cigaret vůči dennímu limitu.")
-        .supportedFamilies([.systemSmall])
+        .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
+}
+
+#Preview("Lock Screen", as: .accessoryCircular) {
+    SmokerWidget()
+} timeline: {
+    SmokerEntry(date: .now, todayCount: 6, dailyLimit: 10, isLimitEnabled: true)
+}
+
+#Preview("Lock Screen – obdélník", as: .accessoryRectangular) {
+    SmokerWidget()
+} timeline: {
+    SmokerEntry(date: .now, todayCount: 6, dailyLimit: 10, isLimitEnabled: true)
 }
 
 #Preview(as: .systemSmall) {
