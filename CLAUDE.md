@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-Smoker is an iOS app (SwiftUI, iOS 26.0+) for tracking cigarette consumption, with a home screen widget/control extension. UI strings, comments, and locale formatting are in Czech (`cs_CZ`) — keep new user-facing text and comments consistent with this.
+Smoker is an iOS app (SwiftUI, iOS 26.0+) for tracking cigarette consumption, with a home screen widget/control extension. Comments are in Czech. User-facing text uses **localization keys** (e.g. `"counter.add"`) defined in `Shared/Localizable.xcstrings` (shared by app and widget; source language `cs`, plus `en`) — never hard-code visible strings; add the key with cs + en values to the catalog. Plurals use plural variations in the catalog (see `cigarettesText`). Don't hard-code a locale in formatters.
 
 **Product focus is intentionally narrow: this is an iOS-only cigarette counter, built primarily in SwiftUI, aiming to feel as native as possible — as if Apple made it.** Prefer stock SwiftUI/system components and platform-native idioms (system fonts, SF Symbols, standard navigation/list/form patterns, native animations like `.glassProminent`) over custom UI chrome or cross-platform abstractions. Don't introduce non-Apple frameworks, cross-platform layers (React Native, Flutter, etc.), or third-party UI kits — that would work against the core goal.
 

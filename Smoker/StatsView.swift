@@ -10,7 +10,7 @@ private struct StatsChartData: Identifiable, Equatable {
 
     /// Celé datum pro VoiceOver (zkratka dne v ose je pro čtení málo srozumitelná).
     var accessibilityLabel: String {
-        date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "cs_CZ")))
+        date.formatted(.dateTime.weekday(.wide).day().month(.wide))
     }
 
     init(label: String, count: Int, date: Date) {
@@ -31,11 +31,18 @@ struct StatsView: View {
     @ScaledMetric(relativeTo: .body) private var chartHeight: CGFloat = 230
     @State private var selectedPeriod: Period = .week
 
-    enum Period: String, CaseIterable, Identifiable {
-        case week = "Týden"
-        case month = "Měsíc"
+    enum Period: CaseIterable, Identifiable {
+        case week
+        case month
 
-        var id: String { self.rawValue }
+        var id: Self { self }
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .week: "stats.period.week"
+            case .month: "stats.period.month"
+            }
+        }
     }
 
     /// Počet cigaret podle dne – seskupeno jednou, ne filtrováním pro každý sloupec grafu.
@@ -55,7 +62,7 @@ struct StatsView: View {
             }.reversed()
             let data = days.map { day -> StatsChartData in
                 let count = countsByDay[day] ?? 0
-                let label = DateFormatter.shortDayFormatter.string(from: day)
+                let label = day.formatted(.dateTime.weekday(.abbreviated))
                 return StatsChartData(label: label, count: count, date: day)
             }
             return Array(data)
@@ -68,7 +75,7 @@ struct StatsView: View {
             }
             return days.map { day in
                 StatsChartData(
-                    label: DateFormatter.dayOfMonthFormatter.string(from: day),
+                    label: day.formatted(.dateTime.day().month(.abbreviated)),
                     count: countsByDay[day] ?? 0,
                     date: day
                 )
@@ -97,9 +104,9 @@ struct StatsView: View {
         List {
             Section {
                 VStack(spacing: 18) {
-                    Picker("Období", selection: $selectedPeriod) {
+                    Picker("stats.period.label", selection: $selectedPeriod) {
                         ForEach(Period.allCases) { period in
-                            Text(period.rawValue).tag(period)
+                            Text(period.title).tag(period)
                         }
                     }
                     .pickerStyle(.segmented)
@@ -110,8 +117,8 @@ struct StatsView: View {
                         ForEach(chartData) { datapoint in
                             let status = LimitStatus(count: datapoint.count, limit: dailyLimit, isEnabled: isDailyLimitEnabled)
                             BarMark(
-                                x: .value("Den", datapoint.label),
-                                y: .value("Počet", datapoint.count)
+                                x: .value("stats.chart.day", datapoint.label),
+                                y: .value("stats.chart.count", datapoint.count)
                             )
                             .foregroundStyle(datapoint.count == 0 ? Color.gray.opacity(0.1) : (status?.color ?? Color.accentColor))
                             .cornerRadius(6)
@@ -139,11 +146,11 @@ struct StatsView: View {
                         }
 
                         if isDailyLimitEnabled && dailyLimit > 0 {
-                            RuleMark(y: .value("Limit", dailyLimit))
+                            RuleMark(y: .value("stats.chart.limit", dailyLimit))
                                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
                                 .foregroundStyle(.secondary)
                                 .annotation(position: .top, alignment: .leading, spacing: 2) {
-                                    Text("Limit \(dailyLimit)")
+                                    Text("stats.chart.limit.annotation \(dailyLimit)")
                                         .font(.caption2)
                                         .foregroundStyle(.secondary)
                                 }
@@ -166,41 +173,24 @@ struct StatsView: View {
                 .listRowBackground(Color.clear)
             }
 
-            Section(header: Text(selectedPeriod == .week ? "Souhrn za posledních 7 dní" : "Souhrn za tento měsíc")) {
-                LabeledContent("Celkem") {
+            Section(header: Text(selectedPeriod == .week ? "stats.summary.week" : "stats.summary.month")) {
+                LabeledContent("stats.total") {
                     Text("\(total)")
                 }
-                LabeledContent("Průměr/den") {
+                LabeledContent("stats.average") {
                     Text(average, format: .number.precision(.fractionLength(1)))
                 }
-                LabeledContent("Útrata") {
+                LabeledContent("stats.spent") {
                     Text(totalSpent, format: .currency(code: "CZK").precision(.fractionLength(0)))
                 }
-                LabeledContent("Počet krabiček") {
+                LabeledContent("stats.packs") {
                     Text(totalPacks, format: .number.precision(.fractionLength(2)))
                 }
             }
         }
         .listStyle(.insetGrouped)
-        .navigationTitle("Statistiky")
+        .navigationTitle("tab.stats")
     }
-}
-
-// MARK: - Custom Formatters
-
-fileprivate extension DateFormatter {
-    static let shortDayFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "cs_CZ")
-        f.setLocalizedDateFormatFromTemplate("EE")
-        return f
-    }()
-    static let dayOfMonthFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "cs_CZ")
-        f.setLocalizedDateFormatFromTemplate("d. MMM")
-        return f
-    }()
 }
 
 #Preview {

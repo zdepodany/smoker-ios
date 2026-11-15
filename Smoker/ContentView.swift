@@ -7,23 +7,23 @@ struct ContentView: View {
 
     var body: some View {
         TabView {
-            Tab("Počítadlo", systemImage: "plus.circle") {
+            Tab("tab.counter", systemImage: "plus.circle") {
                 NavigationStack {
                     CounterView()
-                        .navigationTitle("Počítadlo")
+                        .navigationTitle("tab.counter")
                 }
             }
-            Tab("Statistiky", systemImage: "chart.bar.xaxis") {
+            Tab("tab.stats", systemImage: "chart.bar.xaxis") {
                 NavigationStack {
                     StatsView()
                 }
             }
-            Tab("Historie", systemImage: "clock.arrow.circlepath") {
+            Tab("tab.history", systemImage: "clock.arrow.circlepath") {
                 NavigationStack {
                     HistoryView()
                 }
             }
-            Tab("Nastavení", systemImage: "gear") {
+            Tab("tab.settings", systemImage: "gear") {
                 NavigationStack {
                     SettingsView()
                 }

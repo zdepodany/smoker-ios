@@ -64,7 +64,7 @@ struct SmokerWidgetEntryView: View {
     /// Hodnota pro VoiceOver, např. „7 z 10, blízko limitu“.
     private var accessibilityValue: String {
         guard let status else { return cigarettesText(entry.todayCount) }
-        return "\(entry.todayCount) z \(entry.dailyLimit), \(status.spokenDescription)"
+        return String(localized: "counter.accessibility.value \(entry.todayCount) \(entry.dailyLimit) \(status.spokenDescription)")
     }
 
     var body: some View {
@@ -85,7 +85,7 @@ struct SmokerWidgetEntryView: View {
                     Text("\(entry.todayCount)")
                 }
                 .gaugeStyle(.accessoryCircular)
-                .accessibilityLabel("Dnes vykouřeno")
+                .accessibilityLabel("counter.accessibility.label")
                 .accessibilityValue(accessibilityValue)
             } else {
                 ZStack {
@@ -93,7 +93,7 @@ struct SmokerWidgetEntryView: View {
                     Text("\(entry.todayCount)").font(.title.bold())
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Dnes vykouřeno")
+                .accessibilityLabel("counter.accessibility.label")
                 .accessibilityValue(accessibilityValue)
             }
         }
@@ -102,14 +102,14 @@ struct SmokerWidgetEntryView: View {
     private var rectangular: some View {
         HStack {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Dnes").font(.caption).foregroundStyle(.secondary)
+                Text("widget.today").font(.caption).foregroundStyle(.secondary)
                 // Počet velký, limit menší vedle něj – jinak se dlouhý text ořezává.
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text("\(entry.todayCount)")
                         .font(.title.bold())
                         .contentTransition(.numericText())
                     if hasLimit {
-                        Text("z \(entry.dailyLimit)")
+                        Text("widget.ofLimit \(entry.dailyLimit)")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                         // Na Lock Screenu se barvy ztrácejí, proto stav nese ikona.
@@ -123,22 +123,26 @@ struct SmokerWidgetEntryView: View {
                 .minimumScaleFactor(0.7)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Dnes vykouřeno")
+            .accessibilityLabel("counter.accessibility.label")
             .accessibilityValue(accessibilityValue)
             Spacer(minLength: 0)
             Button(intent: AddCigaretteIntent()) {
                 Image(systemName: "plus")
             }
-            .accessibilityLabel("Přidat cigaretu")
+            .accessibilityLabel("intent.add.title")
         }
     }
 
     private var inline: some View {
         Group {
             if let status, status != .ok {
-                Label("Dnes \(entry.todayCount) z \(entry.dailyLimit)", systemImage: status.symbolName)
+                Label("widget.inline.ofLimit \(entry.todayCount) \(entry.dailyLimit)", systemImage: status.symbolName)
             } else {
-                Text(hasLimit ? "Dnes \(entry.todayCount) z \(entry.dailyLimit)" : "Dnes \(entry.todayCount)")
+                if hasLimit {
+                    Text("widget.inline.ofLimit \(entry.todayCount) \(entry.dailyLimit)")
+                } else {
+                    Text("widget.inline.count \(entry.todayCount)")
+                }
             }
         }
         .accessibilityValue(accessibilityValue)
@@ -147,7 +151,7 @@ struct SmokerWidgetEntryView: View {
     private var small: some View {
         VStack(spacing: 2) {
             VStack(spacing: 2) {
-                Text("Dnes")
+                Text("widget.today")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text("\(entry.todayCount)")
@@ -157,13 +161,13 @@ struct SmokerWidgetEntryView: View {
                     .foregroundStyle(countColor)
                     .contentTransition(.numericText())
                 if let status {
-                    Label("z \(entry.dailyLimit)", systemImage: status.symbolName)
+                    Label("widget.ofLimit \(entry.dailyLimit)", systemImage: status.symbolName)
                         .font(.caption.weight(.medium))
                         .foregroundStyle(status.color)
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Dnes vykouřeno")
+            .accessibilityLabel("counter.accessibility.label")
             .accessibilityValue(accessibilityValue)
 
             Button(intent: AddCigaretteIntent()) {
@@ -174,7 +178,7 @@ struct SmokerWidgetEntryView: View {
             .buttonStyle(.borderedProminent)
             .tint(countColor)
             .padding(.top, 4)
-            .accessibilityLabel("Přidat cigaretu")
+            .accessibilityLabel("intent.add.title")
         }
         // Malý widget má pevnou plochu; nad touto velikostí by se obsah ořezával.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -189,8 +193,8 @@ struct SmokerWidget: Widget {
             SmokerWidgetEntryView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
-        .configurationDisplayName("Dnešní cigarety")
-        .description("Počet dnes vykouřených cigaret vůči dennímu limitu.")
+        .configurationDisplayName("widget.displayName")
+        .description("widget.description")
         .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }

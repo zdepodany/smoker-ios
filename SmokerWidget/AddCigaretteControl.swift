@@ -10,10 +10,10 @@ struct AddCigaretteControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: Self.kind) {
             ControlWidgetButton(action: AddCigaretteIntent()) {
-                Label("Přidat cigaretu", image: "custom.cigarette")
+                Label("intent.add.title", image: "custom.cigarette")
             }
         }
-        .displayName("Přidat cigaretu")
-        .description("Zapíše jednu cigaretu s aktuálním časem.")
+        .displayName("intent.add.title")
+        .description("intent.add.description")
     }
 }

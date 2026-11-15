@@ -56,9 +56,9 @@ enum LimitStatus {
     /// Slovní popis stavu pro VoiceOver.
     var spokenDescription: String {
         switch self {
-        case .ok: "v limitu"
-        case .near: "blízko limitu"
-        case .over: "limit překročen"
+        case .ok: String(localized: "limit.status.ok")
+        case .near: String(localized: "limit.status.near")
+        case .over: String(localized: "limit.status.over")
         }
     }
 
@@ -70,11 +70,7 @@ enum LimitStatus {
     }
 }
 
-/// Český tvar „počet cigaret“ (1 cigareta, 2–4 cigarety, 0 a 5+ cigaret).
+/// Počet cigaret se správným množným číslem pro jazyk zařízení (tvary řeší plural variations v katalogu).
 func cigarettesText(_ count: Int) -> String {
-    switch count {
-    case 1: "1 cigareta"
-    case 2...4: "\(count) cigarety"
-    default: "\(count) cigaret"
-    }
+    String(localized: "cigarettes.count \(count)")
 }

@@ -14,86 +14,86 @@ struct SettingsView: View {
         reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity)
     }
 
-    // Pomocný formatter pro cenu (Kč)
+    // Pomocný formatter pro cenu (formát čísla podle jazyka zařízení)
     private var priceFormatter: NumberFormatter {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
         formatter.minimumFractionDigits = 0
         formatter.maximumFractionDigits = 2
-        formatter.locale = Locale(identifier: "cs_CZ")
+        formatter.locale = .autoupdatingCurrent
         return formatter
     }
     
     var body: some View {
         Form {
-            Section(header: Text("Denní limit")) {
+            Section(header: Text("settings.limit.section")) {
                 Toggle(isOn: $isDailyLimitEnabled) {
-                    Text("Používat denní limit")
+                    Text("settings.limit.toggle")
                 }
                 if isDailyLimitEnabled {
                     Stepper(value: $dailyLimit, in: 1...100) {
                         HStack {
-                            Text("Denní limit")
+                            Text("settings.limit.title")
                             Spacer()
                             Text("\(dailyLimit)")
                                 .monospacedDigit()
                                 .foregroundColor(.accentColor)
                         }
                     }
-                    .accessibilityLabel("Denní limit")
+                    .accessibilityLabel("settings.limit.title")
                     .accessibilityValue(cigarettesText(dailyLimit))
                     .transition(rowTransition)
                     
-                    Text("Zadejte maximální počet cigaret na den. Aplikace vás upozorní, pokud se limitu blížíte.")
+                    Text("settings.limit.footer")
                         .font(.footnote)
                         .foregroundColor(.secondary)
                         .transition(rowTransition)
                 }
             }
             
-            Section(header: Text("Cena a balení")) {
+            Section(header: Text("settings.pack.section")) {
                 HStack {
-                    Text("Cena za krabičku")
+                    Text("settings.pack.price")
                         .accessibilityHidden(true)
                     Spacer()
-                    TextField("Cena", value: $packPrice, formatter: priceFormatter)
+                    TextField("settings.pack.price.placeholder", value: $packPrice, formatter: priceFormatter)
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
                         .frame(minWidth: 80, maxWidth: 140)
                         .focused($priceFieldFocused)
-                        .accessibilityLabel("Cena za krabičku v korunách")
+                        .accessibilityLabel("settings.pack.price.accessibility")
                         .toolbar {
                             // Zobrazíme pouze pokud je pole aktivní
                             if priceFieldFocused {
                                 ToolbarItemGroup(placement: .keyboard) {
                                     Spacer()
-                                    Button("Hotovo") {
+                                    Button("common.done") {
                                         priceFieldFocused = false
                                     }
                                     .accessibilityIdentifier("DoneButton")
                                 }
                             }
                         }
-                    Text("Kč")
+                    Text("settings.pack.currency")
                         .foregroundColor(.secondary)
                         .accessibilityHidden(true)
                 }
                 Stepper(value: $cigarettesPerPack, in: 1...40) {
                     HStack {
-                        Text("Cigaret v krabičce")
+                        Text("settings.pack.size")
                         Spacer()
                         Text("\(cigarettesPerPack)")
                             .monospacedDigit()
                             .foregroundColor(.accentColor)
                     }
                 }
-                .accessibilityLabel("Cigaret v krabičce")
+                .accessibilityLabel("settings.pack.size")
                 .accessibilityValue("\(cigarettesPerPack)")
                 .accessibilityIdentifier("CigarettesPerPackStepper")
                 .padding(.vertical, 2)
             }
         }
-        .navigationTitle("Nastavení")
+        .navigationTitle("tab.settings")
         .animation(.default, value: isDailyLimitEnabled)
         .onChange(of: dailyLimit) { WidgetCenter.shared.reloadAllTimelines() }
         .onChange(of: isDailyLimitEnabled) { WidgetCenter.shared.reloadAllTimelines() }

@@ -34,7 +34,7 @@ struct CounterView: View {
         guard let status = LimitStatus(count: count, limit: dailyLimit, isEnabled: isDailyLimitEnabled) else {
             return cigarettesText(count)
         }
-        return "\(count) z \(dailyLimit), \(status.spokenDescription)"
+        return String(localized: "counter.accessibility.value \(count) \(dailyLimit) \(status.spokenDescription)")
     }
 
     private func addCigarette() {
@@ -45,14 +45,14 @@ struct CounterView: View {
             addFeedback += 1
         }
         modelContext.insert(CigaretteRecord())
-        announce("Přidáno. \(countAccessibilityValue(for: todayCount + 1))")
+        announce(String(localized: "counter.announce.added \(countAccessibilityValue(for: todayCount + 1))"))
     }
 
     private func removeLastCigarette() {
         guard let last = records.first, todayCount > 0 else { return }
         removeFeedback += 1
         modelContext.delete(last)
-        announce("Odebráno. \(countAccessibilityValue(for: todayCount - 1))")
+        announce(String(localized: "counter.announce.removed \(countAccessibilityValue(for: todayCount - 1))"))
     }
 
     /// VoiceOver jinak změnu čísla neoznámí, protože focus zůstává na tlačítku.
@@ -67,26 +67,15 @@ struct CounterView: View {
     private var timeSinceLastCigarette: String? {
         guard let last = lastCigaretteDate else { return nil }
         let interval = now.timeIntervalSince(last)
+        // Množná čísla řeší katalog (plural variations), ne kód.
         if interval < 60 {
-            return "Naposledy před pár vteřinami"
+            return String(localized: "counter.last.seconds")
         } else if interval < 3600 {
-            let mins = Int(interval/60)
-            if mins == 1 {
-                return "Naposledy před minutou"
-            }
-            return "Naposledy před \(mins) minutami"
+            return String(localized: "counter.last.minutes \(Int(interval / 60))")
         } else if interval < 86400 {
-            let hours = Int(interval/3600)
-            if hours == 1 {
-                return "Naposledy před hodinou"
-            }
-            return "Naposledy před \(hours) hodinami"
+            return String(localized: "counter.last.hours \(Int(interval / 3600))")
         } else {
-            let days = Int(interval/86400)
-            if days == 1 {
-                return "Naposledy včera"
-            }
-            return "Naposledy před \(days) dny"
+            return String(localized: "counter.last.days \(Int(interval / 86400))")
         }
     }
     
@@ -105,13 +94,13 @@ struct CounterView: View {
 
                 // Stav vůči limitu nesený i textem a ikonou, ne jen barvou.
                 if let status {
-                    Label("z \(dailyLimit) dnes", systemImage: status.symbolName)
+                    Label("counter.ofLimitToday \(dailyLimit)", systemImage: status.symbolName)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(status.color)
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Dnes vykouřeno")
+            .accessibilityLabel("counter.accessibility.label")
             .accessibilityValue(countAccessibilityValue(for: todayCount))
             // Přejetí nahoru/dolů na čísle přidá/odebere cigaretu.
             .accessibilityAdjustableAction { direction in
@@ -143,7 +132,7 @@ struct CounterView: View {
                         HStack {
                             Image(systemName: "minus.circle.fill")
                                 .accessibilityHidden(true)
-                            Text("Odebrat")
+                            Text("counter.remove")
                         }
                         .padding(10)
                         .frame(maxWidth: .infinity)
@@ -153,14 +142,14 @@ struct CounterView: View {
                     .tint(Color.red)
                     .foregroundStyle(Color.white)
                     .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
-                    .accessibilityHint("Odebere poslední zaznamenanou cigaretu")
+                    .accessibilityHint("counter.remove.hint")
                 }
                 
                 Button(action: addCigarette) {
                     HStack {
                         Image(systemName: "plus.circle.fill")
                             .accessibilityHidden(true)
-                        Text("Přidat")
+                        Text("counter.add")
                     }
                     .padding(10)
                     .frame(maxWidth: .infinity)
@@ -169,7 +158,7 @@ struct CounterView: View {
                 .fontWeight(.bold)
                 .buttonStyle(.glassProminent)
                 .foregroundStyle(Color.white)
-                .accessibilityHint("Zapíše cigaretu s aktuálním časem")
+                .accessibilityHint("counter.add.hint")
             }
             .padding()
             .animation(
