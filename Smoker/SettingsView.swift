@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 import WidgetKit
 
@@ -7,80 +8,122 @@ struct SettingsView: View {
     @AppStorage("PackPrice", store: .smoker) private var packPrice = 120.0
     @AppStorage("CigarettesPerPack", store: .smoker) private var cigarettesPerPack = 20
     @FocusState private var priceFieldFocused: Bool
+    @Environment(\.modelContext) private var modelContext
+    @State private var isConfirmingDeleteAll = false
+    @State private var isShowingDeleteError = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    // Pomocný formatter pro cenu (Kč)
+    /// Při Reduce Motion se řádky jen prolnou, neposouvají se.
+    private var rowTransition: AnyTransition {
+        reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity)
+    }
+
+    // Pomocný formatter pro cenu (formát čísla podle jazyka zařízení)
     private var priceFormatter: NumberFormatter {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
         formatter.minimumFractionDigits = 0
         formatter.maximumFractionDigits = 2
-        formatter.locale = Locale(identifier: "cs_CZ")
+        formatter.locale = .autoupdatingCurrent
         return formatter
     }
     
     var body: some View {
         Form {
-            Section(header: Text("Denní limit")) {
+            Section(header: Text("settings.limit.section")) {
                 Toggle(isOn: $isDailyLimitEnabled) {
-                    Text("Používat denní limit")
+                    Text("settings.limit.toggle")
                 }
                 if isDailyLimitEnabled {
                     Stepper(value: $dailyLimit, in: 1...100) {
                         HStack {
-                            Text("Denní limit")
+                            Text("settings.limit.title")
                             Spacer()
                             Text("\(dailyLimit)")
                                 .monospacedDigit()
                                 .foregroundColor(.accentColor)
                         }
                     }
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .accessibilityLabel("settings.limit.title")
+                    .accessibilityValue(cigarettesText(dailyLimit))
+                    .transition(rowTransition)
                     
-                    Text("Zadejte maximální počet cigaret na den. Aplikace vás upozorní, pokud se limitu blížíte.")
+                    Text("settings.limit.footer")
                         .font(.footnote)
                         .foregroundColor(.secondary)
-                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .transition(rowTransition)
                 }
             }
             
-            Section(header: Text("Cena a balení")) {
+            Section(header: Text("settings.pack.section")) {
                 HStack {
-                    Text("Cena za krabičku")
+                    Text("settings.pack.price")
+                        .accessibilityHidden(true)
                     Spacer()
-                    TextField("Cena", value: $packPrice, formatter: priceFormatter)
+                    TextField("settings.pack.price.placeholder", value: $packPrice, formatter: priceFormatter)
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
-                        .frame(width: 80)
+                        .frame(minWidth: 80, maxWidth: 140)
                         .focused($priceFieldFocused)
-                        .toolbar {
-                            // Zobrazíme pouze pokud je pole aktivní
-                            if priceFieldFocused {
-                                ToolbarItemGroup(placement: .keyboard) {
-                                    Spacer()
-                                    Button("Hotovo") {
-                                        priceFieldFocused = false
-                                    }
-                                    .accessibilityIdentifier("DoneButton")
-                                }
-                            }
-                        }
-                    Text("Kč")
+                        .accessibilityLabel("settings.pack.price.accessibility")
+                    Text("settings.pack.currency")
                         .foregroundColor(.secondary)
+                        .accessibilityHidden(true)
                 }
                 Stepper(value: $cigarettesPerPack, in: 1...40) {
                     HStack {
-                        Text("Cigaret v krabičce")
+                        Text("settings.pack.size")
                         Spacer()
                         Text("\(cigarettesPerPack)")
                             .monospacedDigit()
                             .foregroundColor(.accentColor)
                     }
                 }
+                .accessibilityLabel("settings.pack.size")
+                .accessibilityValue("\(cigarettesPerPack)")
                 .accessibilityIdentifier("CigarettesPerPackStepper")
                 .padding(.vertical, 2)
             }
+
+            Section(footer: Text("settings.deleteAll.footer")) {
+                Button("settings.deleteAll.button", role: .destructive) {
+                    isConfirmingDeleteAll = true
+                }
+                .accessibilityIdentifier("DeleteAllButton")
+                .alert("settings.deleteAll.title", isPresented: $isConfirmingDeleteAll) {
+                    Button("common.cancel", role: .cancel) {}
+                    Button("settings.deleteAll.confirm", role: .destructive) {
+                        // Snapshot widgetu se přepíše v ContentView po změně záznamů.
+                        do {
+                            try modelContext.delete(model: CigaretteRecord.self)
+                        } catch {
+                            isShowingDeleteError = true
+                        }
+                    }
+                } message: {
+                    Text("settings.deleteAll.message")
+                }
+            }
         }
-        .navigationTitle("Nastavení")
+        .alert("settings.deleteAll.error.title", isPresented: $isShowingDeleteError) {
+            Button("common.ok", role: .cancel) {}
+        } message: {
+            Text("settings.deleteAll.error.message")
+        }
+        .navigationTitle("tab.settings")
+        // Klávesnice jde zavřít tažením seznamu i tlačítkem „Hotovo“ v liště (decimalPad nemá Return;
+        // toolbar nad klávesnicí se v TabView + NavigationStack nespolehlivě zobrazuje).
+        .scrollDismissesKeyboard(.interactively)
+        .toolbar {
+            if priceFieldFocused {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("common.done") {
+                        priceFieldFocused = false
+                    }
+                    .accessibilityIdentifier("DoneButton")
+                }
+            }
+        }
         .animation(.default, value: isDailyLimitEnabled)
         .onChange(of: dailyLimit) { WidgetCenter.shared.reloadAllTimelines() }
         .onChange(of: isDailyLimitEnabled) { WidgetCenter.shared.reloadAllTimelines() }

@@ -17,19 +17,20 @@ Přehled možných vylepšení appky Smoker. Řazeno zhruba podle dopadu; polož
 
 - [ ] **Další statistiky** — porovnání s předchozím týdnem/měsícem, nejhorší hodina dne, série dní pod limitem (streak).
 - [ ] **Výběr jiného období** — procházení minulých týdnů/měsíců (dnes jen aktuální týden / měsíc).
-- [ ] **„Smazat vše" v Nastavení** s potvrzovacím dialogem (po přechodu na SwiftData by to bylo `modelContext.delete(model:)`) — nebo to vědomě nedělat.
-- [ ] **Text „Naposledy před…"** v `CounterView` nahradit `RelativeDateTimeFormatter` / `Text(date, style: .relative)` místo ručního skládání českých tvarů.
+- [x] **„Smazat vše" v Nastavení** — `SettingsView` má destruktivní tlačítko s `confirmationDialog`, maže přes `modelContext.delete(model: CigaretteRecord.self)` (smaže se i na ostatních zařízeních přes iCloud); snapshot widgetu se přepíše sám přes `@Query` v `ContentView`.
+- [x] **Text „Naposledy před…"** — `CounterView` používá `RelativeDateTimeFormatter` (tvary řeší systém), v katalogu zbyl jediný klíč `counter.last %@`; pod minutu zůstává vlastní text.
 - [ ] **Nastavení se nesynchronizuje mezi zařízeními** (limit, cena, balení) — řešitelné přes `NSUbiquitousKeyValueStore`.
 
 ## 🔵 Kvalita a budoucnost
 
-- [ ] **Accessibility** — zatím jen `accessibilityIdentifier` pro testy, ne pro VoiceOver. Appka, co se tváří jako nativní Apple produkt, by měla mít pořádný VoiceOver a Dynamic Type (hlavně velké číslo v `CounterView` a graf).
-- [ ] **Lokalizace** — texty natvrdo v češtině v kódu, ne přes `Localizable.xcstrings`. Pro víc jazyků přepsat na lokalizační klíče.
+- [ ] **Přístupnost – zbytky** — audio graf (`AXChartDescriptorRepresentable`) ve `StatsView`; bílý text na červeném tlačítku „Odebrat" má kontrast ~3,6:1 (pod 4,5:1); velikost dotykové plochy tlačítka `+` v obdélníkovém Lock Screen widgetu; ruční průchod s VoiceOver na zařízení.
+- [x] **Lokalizace** — texty jsou lokalizační klíče v `Shared/Localizable.xcstrings` (cs výchozí, en přeložená); množná čísla přes plural variations. Další jazyk = přidat sloupec v katalogu.
 - [ ] **Testy** — žádné. Dobré kandidáty: seskupování v `HistoryView.months`, výpočty ve `StatsView` (období, průměr, útrata), snapshot pro widget (`WidgetSnapshot`, půlnoc).
-- [ ] **Výkon při velkém počtu záznamů** — `CounterView.todayCount`, `ContentView.onChange(of: records.map(\.date))` a seskupování ve `StatsView`/`HistoryView` procházejí všechny záznamy při každém překreslení. Pro stovky záznamů zanedbatelné; při tisících přejít na `@Query` s predikátem na dnešek / vybrané období.
+- [x] **Výkon při velkém počtu záznamů** — `CounterView`, `StatsView` a snapshot widgetu (`WidgetSnapshotSync` v `ContentView`) načítají přes `@Query` s predikátem jen dnešek / zobrazené období (+ jeden poslední záznam); den se přepočítá při návratu do popředí a o půlnoci (`NSCalendarDayChanged`). Zbývá `HistoryView`, která z principu seskupuje celou historii.
 
 ## ✅ Hotovo
 
+- [x] **Přístupnost** (větev `qualityEnhance`) — stav vůči limitu nese i ikona a text, ne jen barva (sdílený `Shared/LimitStatus`, kontrastnější odstíny + varianta pro Zvýšený kontrast, čára limitu v grafu); VoiceOver popisky/hodnoty, oznámení po přidání/odebrání a nastavitelné číslo v počítadle; Dynamic Type (škálované číslo, tlačítka pod sebou, flexibilní pole a graf, omezený malý widget); Reduce Motion (prolnutí místo pohybu).
 - [x] **Control Center ovládací prvek „+1"** — `AddCigaretteControl` (`SmokerWidget/`) volá sdílený `AddCigaretteIntent`; lze přidat i na Lock Screen / Action button.
 - [x] **Rychlé „+1" bez otevření appky** — `AddCigaretteIntent` (`Shared/`) + tlačítko ve widgetu; extension zapisuje do sdíleného SwiftData store bez CloudKitu, změny do iCloudu odešle aplikace.
 - [x] **Haptika** — `.sensoryFeedback` místo ručního `UIImpactFeedbackGenerator` v `CounterView`; spouští se jen z tlačítek (ne při změně z CloudKit syncu); přidání cigarety nad denní limit dává `.warning`.

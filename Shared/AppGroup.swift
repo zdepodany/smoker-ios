@@ -13,11 +13,6 @@ extension UserDefaults {
 
 /// Zapíše widgetu snapshot dnešního počtu cigaret a vyžádá si jeho překreslení.
 enum WidgetSnapshot {
-    static func update(with records: [CigaretteRecord]) {
-        let calendar = Calendar.current
-        write(todayCount: records.filter { calendar.isDateInToday($0.date) }.count)
-    }
-
     static func write(todayCount: Int) {
         let defaults = UserDefaults.smoker
         defaults.set(todayCount, forKey: "TodayCount")

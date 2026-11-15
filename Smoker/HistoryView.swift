@@ -21,26 +21,30 @@ struct HistoryView: View {
                                 Text("\(day.count)")
                                     .foregroundStyle(.secondary)
                             }
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(Text(day.start, format: .dateTime.weekday(.wide).day().month(.wide)))
+                            .accessibilityValue(cigarettesText(day.count))
                         }
                     }
                 }
             }
         }
         .listStyle(.insetGrouped)
-        .navigationTitle("Historie")
+        .navigationTitle("tab.history")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     showingAddSheet = true
                 } label: {
-                    Label("Přidat", systemImage: "plus")
+                    Label("history.add", systemImage: "plus")
                 }
+                .accessibilityHint("history.add.hint")
             }
         }
         .sheet(isPresented: $showingAddSheet) {
             RecordDateSheet(
-                title: "Přidat cigaretu",
-                confirmTitle: "Přidat",
+                title: "record.add.title",
+                confirmTitle: "record.add.confirm",
                 initialDate: .now
             ) { date in
                 modelContext.insert(CigaretteRecord(date: date))
@@ -100,18 +104,20 @@ struct DayDetailView: View {
                             .foregroundStyle(.secondary)
                             .imageScale(.small)
                             .fontWeight(.semibold)
+                            .accessibilityHidden(true)
                     }
                 }
+                .accessibilityHint("day.edit.hint")
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                     Button(role: .destructive) {
                         modelContext.delete(record)
                     } label: {
-                        Label("Odebrat", systemImage: "minus.circle")
+                        Label("day.remove", systemImage: "minus.circle")
                     }
                     Button {
                         editingRecord = record
                     } label: {
-                        Label("Upravit čas", systemImage: "pencil")
+                        Label("day.editTime", systemImage: "pencil")
                     }
                     .tint(.blue)
                 }
@@ -121,8 +127,8 @@ struct DayDetailView: View {
         .navigationTitle(Text(date, format: .dateTime.day().month(.wide).year()))
         .sheet(item: $editingRecord) { record in
             RecordDateSheet(
-                title: "Upravit čas",
-                confirmTitle: "Uložit",
+                title: "record.edit.title",
+                confirmTitle: "record.edit.confirm",
                 initialDate: record.date
             ) { newDate in
                 record.date = newDate
@@ -150,7 +156,7 @@ private struct RecordDateSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                DatePicker("Čas", selection: $date, displayedComponents: [.date, .hourAndMinute])
+                DatePicker("record.time", selection: $date, displayedComponents: [.date, .hourAndMinute])
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
@@ -162,7 +168,7 @@ private struct RecordDateSheet: View {
                     }
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Zrušit") { dismiss() }
+                    Button("common.cancel") { dismiss() }
                 }
             }
         }
