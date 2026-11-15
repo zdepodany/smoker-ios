@@ -24,15 +24,24 @@ enum LimitStatus {
     }
 
     /// V light módu tmavší odstíny, aby velké číslo splnilo kontrast 3:1 (u systémové oranžové na bílé je jen ~2:1);
-    /// v dark módu systémové barvy.
+    /// v dark módu systémové barvy. Při zapnutém Zvýšeném kontrastu ještě tmavší (light) resp. systémové varianty (dark).
     var color: Color {
         switch self {
         case .ok:
-            Color(Self.dynamic(light: UIColor(red: 0.12, green: 0.55, blue: 0.22, alpha: 1), dark: .systemGreen))
+            Color(Self.dynamic(
+                light: UIColor(red: 0.12, green: 0.55, blue: 0.22, alpha: 1),
+                lightHighContrast: UIColor(red: 0.00, green: 0.40, blue: 0.12, alpha: 1),
+                dark: .systemGreen))
         case .near:
-            Color(Self.dynamic(light: UIColor(red: 0.70, green: 0.36, blue: 0.00, alpha: 1), dark: .systemOrange))
+            Color(Self.dynamic(
+                light: UIColor(red: 0.70, green: 0.36, blue: 0.00, alpha: 1),
+                lightHighContrast: UIColor(red: 0.55, green: 0.26, blue: 0.00, alpha: 1),
+                dark: .systemOrange))
         case .over:
-            Color(Self.dynamic(light: UIColor(red: 0.84, green: 0.00, blue: 0.08, alpha: 1), dark: .systemRed))
+            Color(Self.dynamic(
+                light: UIColor(red: 0.84, green: 0.00, blue: 0.08, alpha: 1),
+                lightHighContrast: UIColor(red: 0.65, green: 0.00, blue: 0.05, alpha: 1),
+                dark: .systemRed))
         }
     }
 
@@ -53,8 +62,11 @@ enum LimitStatus {
         }
     }
 
-    private static func dynamic(light: UIColor, dark: UIColor) -> UIColor {
-        UIColor { $0.userInterfaceStyle == .dark ? dark : light }
+    private static func dynamic(light: UIColor, lightHighContrast: UIColor, dark: UIColor) -> UIColor {
+        UIColor { traits in
+            if traits.userInterfaceStyle == .dark { return dark }
+            return traits.accessibilityContrast == .high ? lightHighContrast : light
+        }
     }
 }
 

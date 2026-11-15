@@ -142,6 +142,7 @@ struct CounterView: View {
                     Button(action: removeLastCigarette) {
                         HStack {
                             Image(systemName: "minus.circle.fill")
+                                .accessibilityHidden(true)
                             Text("Odebrat")
                         }
                         .padding(10)
@@ -158,6 +159,7 @@ struct CounterView: View {
                 Button(action: addCigarette) {
                     HStack {
                         Image(systemName: "plus.circle.fill")
+                            .accessibilityHidden(true)
                         Text("Přidat")
                     }
                     .padding(10)

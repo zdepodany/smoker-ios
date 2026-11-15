@@ -122,6 +122,7 @@ struct StatsView: View {
                                         if status == .over {
                                             Image(systemName: LimitStatus.over.symbolName)
                                                 .foregroundStyle(LimitStatus.over.color)
+                                                .accessibilityHidden(true)
                                         }
                                         Text("\(datapoint.count)")
                                             .foregroundStyle(.secondary)
