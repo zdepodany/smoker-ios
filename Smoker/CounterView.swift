@@ -8,6 +8,7 @@ struct CounterView: View {
     @AppStorage("DailyLimit", store: .smoker) private var dailyLimit = 10
     @AppStorage("IsDailyLimitEnabled", store: .smoker) private var isDailyLimitEnabled = true
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Velké číslo se škáluje s Dynamic Type (a podle .minimumScaleFactor se vejde i na největších velikostech).
     @ScaledMetric(relativeTo: .largeTitle) private var countFontSize: CGFloat = 80
     @State private var now: Date = Date()
@@ -98,7 +99,8 @@ struct CounterView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
                     .foregroundColor(countColor)
-                    .contentTransition(.numericText(value: Double(todayCount)))
+                    // Při Reduce Motion se číslice nerolují, jen prolnou.
+                    .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(todayCount)))
                     .animation(.easeInOut(duration: 0.3), value: todayCount)
 
                 // Stav vůči limitu nesený i textem a ikonou, ne jen barvou.
@@ -149,7 +151,7 @@ struct CounterView: View {
                     .buttonStyle(.glassProminent)
                     .tint(Color.red)
                     .foregroundStyle(Color.white)
-                    .transition(.scale.combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
                     .accessibilityHint("Odebere poslední zaznamenanou cigaretu")
                 }
                 
@@ -169,7 +171,9 @@ struct CounterView: View {
             }
             .padding()
             .animation(
-                .spring(response: 0.4, dampingFraction: 0.5, blendDuration: 0.3),
+                reduceMotion
+                    ? .easeInOut(duration: 0.2)
+                    : .spring(response: 0.4, dampingFraction: 0.5, blendDuration: 0.3),
                 value: todayCount
             )
         }

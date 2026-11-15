@@ -7,6 +7,12 @@ struct SettingsView: View {
     @AppStorage("PackPrice", store: .smoker) private var packPrice = 120.0
     @AppStorage("CigarettesPerPack", store: .smoker) private var cigarettesPerPack = 20
     @FocusState private var priceFieldFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Při Reduce Motion se řádky jen prolnou, neposouvají se.
+    private var rowTransition: AnyTransition {
+        reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity)
+    }
 
     // Pomocný formatter pro cenu (Kč)
     private var priceFormatter: NumberFormatter {
@@ -36,12 +42,12 @@ struct SettingsView: View {
                     }
                     .accessibilityLabel("Denní limit")
                     .accessibilityValue(cigarettesText(dailyLimit))
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .transition(rowTransition)
                     
                     Text("Zadejte maximální počet cigaret na den. Aplikace vás upozorní, pokud se limitu blížíte.")
                         .font(.footnote)
                         .foregroundColor(.secondary)
-                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .transition(rowTransition)
                 }
             }
             
