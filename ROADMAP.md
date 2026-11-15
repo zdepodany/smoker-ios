@@ -26,7 +26,7 @@ Přehled možných vylepšení appky Smoker. Řazeno zhruba podle dopadu; polož
 - [ ] **Přístupnost – zbytky** — audio graf (`AXChartDescriptorRepresentable`) ve `StatsView`; bílý text na červeném tlačítku „Odebrat" má kontrast ~3,6:1 (pod 4,5:1); velikost dotykové plochy tlačítka `+` v obdélníkovém Lock Screen widgetu; ruční průchod s VoiceOver na zařízení.
 - [x] **Lokalizace** — texty jsou lokalizační klíče v `Shared/Localizable.xcstrings` (cs výchozí, en přeložená); množná čísla přes plural variations. Další jazyk = přidat sloupec v katalogu.
 - [ ] **Testy** — žádné. Dobré kandidáty: seskupování v `HistoryView.months`, výpočty ve `StatsView` (období, průměr, útrata), snapshot pro widget (`WidgetSnapshot`, půlnoc).
-- [ ] **Výkon při velkém počtu záznamů** — `CounterView.todayCount`, `ContentView.onChange(of: records.map(\.date))` a seskupování ve `StatsView`/`HistoryView` procházejí všechny záznamy při každém překreslení. Pro stovky záznamů zanedbatelné; při tisících přejít na `@Query` s predikátem na dnešek / vybrané období.
+- [x] **Výkon při velkém počtu záznamů** — `CounterView`, `StatsView` a snapshot widgetu (`WidgetSnapshotSync` v `ContentView`) načítají přes `@Query` s predikátem jen dnešek / zobrazené období (+ jeden poslední záznam); den se přepočítá při návratu do popředí a o půlnoci (`NSCalendarDayChanged`). Zbývá `HistoryView`, která z principu seskupuje celou historii.
 
 ## ✅ Hotovo
 

@@ -23,6 +23,7 @@ private struct StatsChartData: Identifiable, Equatable {
 
 struct StatsView: View {
     @Query private var records: [CigaretteRecord]
+    let today: Date
     @AppStorage("DailyLimit", store: .smoker) private var dailyLimit = 10
     @AppStorage("IsDailyLimitEnabled", store: .smoker) private var isDailyLimitEnabled = true
     @AppStorage("PackPrice", store: .smoker) private var packPrice = 120.0
@@ -30,6 +31,17 @@ struct StatsView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var chartHeight: CGFloat = 230
     @State private var selectedPeriod: Period = .week
+
+    /// Načítá jen záznamy, které graf může zobrazit: od začátku měsíce nebo posledních 7 dní (což je dřívější).
+    init(today: Date) {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: today)
+        self.today = today
+        let weekStart = calendar.date(byAdding: .day, value: -6, to: today) ?? today
+        let monthStart = calendar.dateInterval(of: .month, for: today)?.start ?? today
+        let from = min(weekStart, monthStart)
+        _records = Query(filter: #Predicate<CigaretteRecord> { $0.date >= from })
+    }
 
     enum Period: CaseIterable, Identifiable {
         case week
@@ -54,7 +66,6 @@ struct StatsView: View {
     private var chartData: [StatsChartData] {
         let calendar = Calendar.current
         let countsByDay = countsByDay
-        let today = calendar.startOfDay(for: Date())
         switch selectedPeriod {
         case .week:
             let days = (0..<7).compactMap { offset -> Date? in
@@ -194,7 +205,7 @@ struct StatsView: View {
 }
 
 #Preview {
-    StatsView()
+    StatsView(today: .now)
         .modelContainer(for: CigaretteRecord.self, inMemory: true)
 }
 

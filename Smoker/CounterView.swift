@@ -4,7 +4,9 @@ import Combine
 
 struct CounterView: View {
     @Environment(\.modelContext) private var modelContext
-    @Query(sort: \CigaretteRecord.date, order: .reverse) private var records: [CigaretteRecord]
+    /// Jen dnešní záznamy a jediný poslední záznam – ne celá historie.
+    @Query private var todayRecords: [CigaretteRecord]
+    @Query private var lastRecords: [CigaretteRecord]
     @AppStorage("DailyLimit", store: .smoker) private var dailyLimit = 10
     @AppStorage("IsDailyLimitEnabled", store: .smoker) private var isDailyLimitEnabled = true
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -17,9 +19,15 @@ struct CounterView: View {
     @State private var limitExceededFeedback = 0
     private let timer = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
-    private var todayCount: Int {
-        records.filter { Calendar.current.isDateInToday($0.date) }.count
+    init(today: Date) {
+        let end = Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today
+        _todayRecords = Query(filter: #Predicate<CigaretteRecord> { $0.date >= today && $0.date < end })
+        var last = FetchDescriptor<CigaretteRecord>(sortBy: [SortDescriptor(\.date, order: .reverse)])
+        last.fetchLimit = 1
+        _lastRecords = Query(last)
     }
+
+    private var todayCount: Int { todayRecords.count }
 
     private var status: LimitStatus? {
         LimitStatus(count: todayCount, limit: dailyLimit, isEnabled: isDailyLimitEnabled)
@@ -49,7 +57,7 @@ struct CounterView: View {
     }
 
     private func removeLastCigarette() {
-        guard let last = records.first, todayCount > 0 else { return }
+        guard let last = lastRecords.first, todayCount > 0 else { return }
         removeFeedback += 1
         modelContext.delete(last)
         announce(String(localized: "counter.announce.removed \(countAccessibilityValue(for: todayCount - 1))"))
@@ -61,7 +69,7 @@ struct CounterView: View {
     }
 
     private var lastCigaretteDate: Date? {
-        records.first?.date
+        lastRecords.first?.date
     }
     
     private var timeSinceLastCigarette: String? {
@@ -112,7 +120,7 @@ struct CounterView: View {
             }
 
             // NOVÉ: decentní text s časem od poslední cigarety
-            if !records.isEmpty, let since = timeSinceLastCigarette {
+            if let since = timeSinceLastCigarette {
                 Text(since)
                     .font(.footnote)
                     .foregroundColor(.secondary)
@@ -178,6 +186,6 @@ struct CounterView: View {
 }
 
 #Preview {
-    CounterView()
+    CounterView(today: .now)
         .modelContainer(for: CigaretteRecord.self, inMemory: true)
 }
