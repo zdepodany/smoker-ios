@@ -62,18 +62,6 @@ struct SettingsView: View {
                         .frame(minWidth: 80, maxWidth: 140)
                         .focused($priceFieldFocused)
                         .accessibilityLabel("settings.pack.price.accessibility")
-                        .toolbar {
-                            // Zobrazíme pouze pokud je pole aktivní
-                            if priceFieldFocused {
-                                ToolbarItemGroup(placement: .keyboard) {
-                                    Spacer()
-                                    Button("common.done") {
-                                        priceFieldFocused = false
-                                    }
-                                    .accessibilityIdentifier("DoneButton")
-                                }
-                            }
-                        }
                     Text("settings.pack.currency")
                         .foregroundColor(.secondary)
                         .accessibilityHidden(true)
@@ -94,6 +82,19 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("tab.settings")
+        // Klávesnice jde zavřít tažením seznamu i tlačítkem „Hotovo“ v liště (decimalPad nemá Return;
+        // toolbar nad klávesnicí se v TabView + NavigationStack nespolehlivě zobrazuje).
+        .scrollDismissesKeyboard(.interactively)
+        .toolbar {
+            if priceFieldFocused {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("common.done") {
+                        priceFieldFocused = false
+                    }
+                    .accessibilityIdentifier("DoneButton")
+                }
+            }
+        }
         .animation(.default, value: isDailyLimitEnabled)
         .onChange(of: dailyLimit) { WidgetCenter.shared.reloadAllTimelines() }
         .onChange(of: isDailyLimitEnabled) { WidgetCenter.shared.reloadAllTimelines() }
