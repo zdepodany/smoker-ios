@@ -6,5 +6,6 @@ import SwiftUI
 struct SmokerWidgetBundle: WidgetBundle {
     var body: some Widget {
         SmokerWidget()
+        AddCigaretteControl()
     }
 }

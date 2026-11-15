@@ -30,6 +30,7 @@ Přehled možných vylepšení appky Smoker. Řazeno zhruba podle dopadu; polož
 
 ## ✅ Hotovo
 
+- [x] **Control Center ovládací prvek „+1"** — `AddCigaretteControl` (`SmokerWidget/`) volá sdílený `AddCigaretteIntent`; lze přidat i na Lock Screen / Action button.
 - [x] **Rychlé „+1" bez otevření appky** — `AddCigaretteIntent` (`Shared/`) + tlačítko ve widgetu; extension zapisuje do sdíleného SwiftData store bez CloudKitu, změny do iCloudu odešle aplikace.
 - [x] **Haptika** — `.sensoryFeedback` místo ručního `UIImpactFeedbackGenerator` v `CounterView`; spouští se jen z tlačítek (ne při změně z CloudKit syncu); přidání cigarety nad denní limit dává `.warning`.
 - [x] **Ruční CloudKit sync** nahrazen SwiftData + CloudKit (`ModelConfiguration(cloudKitDatabase:)`); odpadly riziko přepsání dat cloudem, chybějící stránkování i `SmokeViewModel` (commit `8287362`).
