@@ -18,7 +18,7 @@ Přehled možných vylepšení appky Smoker. Řazeno zhruba podle dopadu; polož
 - [ ] **Další statistiky** — porovnání s předchozím týdnem/měsícem, nejhorší hodina dne, série dní pod limitem (streak).
 - [ ] **Výběr jiného období** — procházení minulých týdnů/měsíců (dnes jen aktuální týden / měsíc).
 - [ ] **„Smazat vše" v Nastavení** s potvrzovacím dialogem (po přechodu na SwiftData by to bylo `modelContext.delete(model:)`) — nebo to vědomě nedělat.
-- [ ] **Text „Naposledy před…"** v `CounterView` nahradit `RelativeDateTimeFormatter` / `Text(date, style: .relative)` místo ručního skládání českých tvarů.
+- [x] **Text „Naposledy před…"** — `CounterView` používá `RelativeDateTimeFormatter` (tvary řeší systém), v katalogu zbyl jediný klíč `counter.last %@`; pod minutu zůstává vlastní text.
 - [ ] **Nastavení se nesynchronizuje mezi zařízeními** (limit, cena, balení) — řešitelné přes `NSUbiquitousKeyValueStore`.
 
 ## 🔵 Kvalita a budoucnost

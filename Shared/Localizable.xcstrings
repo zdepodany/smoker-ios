@@ -1,9 +1,7 @@
 {
   "sourceLanguage" : "cs",
   "strings" : {
-    "%lld" : {
-
-    },
+    "%lld" : {},
     "cigarettes.count %lld" : {
       "comment" : "Počet cigaret s plurálem",
       "extractionState" : "manual",
@@ -202,164 +200,20 @@
         }
       }
     },
-    "counter.last.days %lld" : {
-      "comment" : "Čas od poslední cigarety ve dnech",
+    "counter.last %@" : {
+      "comment" : "Čas od poslední cigarety; %@ = relativní čas z formatteru (např. „před 5 minutami“)",
       "extractionState" : "manual",
       "localizations" : {
         "cs" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Naposledy před %lld dny"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Naposledy před %lld dny"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Naposledy včera"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Naposledy před %lld dny"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naposledy %@"
           }
         },
         "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Last one yesterday"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Last one %lld days ago"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "counter.last.hours %lld" : {
-      "comment" : "Čas od poslední cigarety v hodinách",
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Naposledy před %lld hodinami"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Naposledy před %lld hodinami"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Naposledy před hodinou"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Naposledy před %lld hodinami"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Last one an hour ago"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Last one %lld hours ago"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "counter.last.minutes %lld" : {
-      "comment" : "Čas od poslední cigarety v minutách",
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Naposledy před %lld minutami"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Naposledy před %lld minutami"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Naposledy před minutou"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Naposledy před %lld minutami"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Last one a minute ago"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Last one %lld minutes ago"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last one %@"
           }
         }
       }

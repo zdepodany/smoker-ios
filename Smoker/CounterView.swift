@@ -74,17 +74,16 @@ struct CounterView: View {
     
     private var timeSinceLastCigarette: String? {
         guard let last = lastCigaretteDate else { return nil }
-        let interval = now.timeIntervalSince(last)
-        // Množná čísla řeší katalog (plural variations), ne kód.
-        if interval < 60 {
+        // Pod minutu formatter vrací "před 0 sekundami", proto vlastní text.
+        guard now.timeIntervalSince(last) >= 60 else {
             return String(localized: "counter.last.seconds")
-        } else if interval < 3600 {
-            return String(localized: "counter.last.minutes \(Int(interval / 60))")
-        } else if interval < 86400 {
-            return String(localized: "counter.last.hours \(Int(interval / 3600))")
-        } else {
-            return String(localized: "counter.last.days \(Int(interval / 86400))")
         }
+        // Tvary a množná čísla řeší formatter podle aktuální lokalizace.
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .full
+        formatter.dateTimeStyle = .named
+        let relative = formatter.localizedString(for: last, relativeTo: now)
+        return String(localized: "counter.last \(relative)")
     }
     
     var body: some View {
