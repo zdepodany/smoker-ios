@@ -7,6 +7,9 @@ struct CounterView: View {
     @Query(sort: \CigaretteRecord.date, order: .reverse) private var records: [CigaretteRecord]
     @AppStorage("DailyLimit", store: .smoker) private var dailyLimit = 10
     @AppStorage("IsDailyLimitEnabled", store: .smoker) private var isDailyLimitEnabled = true
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Velké číslo se škáluje s Dynamic Type (a podle .minimumScaleFactor se vejde i na největších velikostech).
+    @ScaledMetric(relativeTo: .largeTitle) private var countFontSize: CGFloat = 80
     @State private var now: Date = Date()
     @State private var addFeedback = 0
     @State private var removeFeedback = 0
@@ -91,7 +94,9 @@ struct CounterView: View {
             Spacer()
             VStack(spacing: 4) {
                 Text("\(todayCount)")
-                    .font(.system(size: 80, weight: .bold, design: .rounded))
+                    .font(.system(size: countFontSize, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
                     .foregroundColor(countColor)
                     .contentTransition(.numericText(value: Double(todayCount)))
                     .animation(.easeInOut(duration: 0.3), value: todayCount)
@@ -120,12 +125,17 @@ struct CounterView: View {
                 Text(since)
                     .font(.footnote)
                     .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
                     .padding(.top, 4)
                     .transition(.opacity)
             }
             
             Spacer()
-            HStack(spacing: 16) {
+            // Na větších velikostech písma se tlačítka řadí pod sebe, aby se jejich popisky nelámaly.
+            let buttonLayout = dynamicTypeSize >= .xxxLarge
+                ? AnyLayout(VStackLayout(spacing: 12))
+                : AnyLayout(HStackLayout(spacing: 16))
+            buttonLayout {
                 if todayCount > 0 {
                     Button(action: removeLastCigarette) {
                         HStack {

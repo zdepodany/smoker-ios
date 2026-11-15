@@ -27,6 +27,7 @@ struct StatsView: View {
     @AppStorage("IsDailyLimitEnabled", store: .smoker) private var isDailyLimitEnabled = true
     @AppStorage("PackPrice", store: .smoker) private var packPrice = 120.0
     @AppStorage("CigarettesPerPack", store: .smoker) private var cigarettesPerPack = 20
+    @ScaledMetric(relativeTo: .body) private var chartHeight: CGFloat = 230
     @State private var selectedPeriod: Period = .week
 
     enum Period: String, CaseIterable, Identifiable {
@@ -150,7 +151,7 @@ struct StatsView: View {
                     .chartYAxis {
                         AxisMarks(position: .leading)
                     }
-                    .frame(height: 230)
+                    .frame(height: chartHeight)
                     .animation(.spring(response: 0.5, dampingFraction: 0.8), value: chartData)
                     .padding()
                     .background(

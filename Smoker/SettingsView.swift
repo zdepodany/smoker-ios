@@ -53,7 +53,7 @@ struct SettingsView: View {
                     TextField("Cena", value: $packPrice, formatter: priceFormatter)
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
-                        .frame(width: 80)
+                        .frame(minWidth: 80, maxWidth: 140)
                         .focused($priceFieldFocused)
                         .accessibilityLabel("Cena za krabičku v korunách")
                         .toolbar {

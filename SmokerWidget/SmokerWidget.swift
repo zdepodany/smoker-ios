@@ -48,6 +48,7 @@ struct Provider: TimelineProvider {
 
 struct SmokerWidgetEntryView: View {
     @Environment(\.widgetFamily) private var family
+    @ScaledMetric(relativeTo: .largeTitle) private var smallCountSize: CGFloat = 44
     var entry: SmokerEntry
 
     private var hasLimit: Bool { entry.isLimitEnabled && entry.dailyLimit > 0 }
@@ -150,7 +151,9 @@ struct SmokerWidgetEntryView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text("\(entry.todayCount)")
-                    .font(.system(size: 44, weight: .bold, design: .rounded))
+                    .font(.system(size: smallCountSize, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .foregroundStyle(countColor)
                     .contentTransition(.numericText())
                 if let status {
@@ -173,6 +176,8 @@ struct SmokerWidgetEntryView: View {
             .padding(.top, 4)
             .accessibilityLabel("Přidat cigaretu")
         }
+        // Malý widget má pevnou plochu; nad touto velikostí by se obsah ořezával.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 
