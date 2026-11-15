@@ -6,13 +6,8 @@ import SwiftData
 struct SmokerApp: App {
     /// Úložiště v App Group kontejneru, automaticky synchronizované přes iCloud (CloudKit).
     private let container: ModelContainer = {
-        let configuration = ModelConfiguration(
-            schema: Schema([CigaretteRecord.self]),
-            groupContainer: .identifier(AppGroup.identifier),
-            cloudKitDatabase: .private("iCloud.Smoker")
-        )
         do {
-            return try ModelContainer(for: CigaretteRecord.self, configurations: configuration)
+            return try SharedModelContainer.make()
         } catch {
             fatalError("Nepodařilo se vytvořit ModelContainer: \(error)")
         }

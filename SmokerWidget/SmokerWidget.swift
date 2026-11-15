@@ -1,6 +1,7 @@
 // Tento soubor smí být pouze ve widget extension – NE v hlavní aplikaci!
 import WidgetKit
 import SwiftUI
+import AppIntents
 
 struct SmokerEntry: TimelineEntry {
     let date: Date
@@ -58,12 +59,12 @@ struct SmokerWidgetEntryView: View {
     }
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 2) {
             Text("Dnes")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Text("\(entry.todayCount)")
-                .font(.system(size: 52, weight: .bold, design: .rounded))
+                .font(.system(size: 44, weight: .bold, design: .rounded))
                 .foregroundStyle(countColor)
                 .contentTransition(.numericText())
             if entry.isLimitEnabled {
@@ -71,6 +72,14 @@ struct SmokerWidgetEntryView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            Button(intent: AddCigaretteIntent()) {
+                Image(systemName: "plus")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(countColor)
+            .padding(.top, 4)
         }
     }
 }

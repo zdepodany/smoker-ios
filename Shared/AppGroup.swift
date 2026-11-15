@@ -15,9 +15,13 @@ extension UserDefaults {
 enum WidgetSnapshot {
     static func update(with records: [CigaretteRecord]) {
         let calendar = Calendar.current
+        write(todayCount: records.filter { calendar.isDateInToday($0.date) }.count)
+    }
+
+    static func write(todayCount: Int) {
         let defaults = UserDefaults.smoker
-        defaults.set(records.filter { calendar.isDateInToday($0.date) }.count, forKey: "TodayCount")
-        defaults.set(calendar.startOfDay(for: .now), forKey: "TodayCountDay")
+        defaults.set(todayCount, forKey: "TodayCount")
+        defaults.set(Calendar.current.startOfDay(for: .now), forKey: "TodayCountDay")
         WidgetCenter.shared.reloadAllTimelines()
     }
 }

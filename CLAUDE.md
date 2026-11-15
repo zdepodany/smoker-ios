@@ -40,6 +40,8 @@ Two targets share data through an App Group:
 
 Both targets share the `group.com.zdepodany.smoker` App Group container (the app also uses the `iCloud.Smoker` CloudKit container) (see `Smoker.entitlements` / `SmokerWidgetExtension.entitlements`). **Widget-only files must never import app-only code and vice versa** — e.g. `SmokerApp.swift` and `SmokerWidget.swift` (top-level) carry explicit Czech comments marking which target they belong to. When adding a new file, check which target(s) it needs to be added to in Xcode (this isn't automatic).
 
+**`Shared/`** je složka sdílená oběma targety (v `project.pbxproj` je synchronizovaná skupina přidaná do app i widgetu): `CigaretteRecord`, `AppGroup`/`WidgetSnapshot`, `SharedModelContainer`, `AddCigaretteIntent`. Kód v ní nesmí importovat nic jen pro app (např. `SwiftUI` views aplikace). Widget extension otevírá store přes `SharedModelContainer.make(cloudKit: false)` — CloudKit v extension nespouštět (těžké, chybí entitlement); container se musí držet silnou referencí, `ModelContext` ho neudrží.
+
 ### Data flow (main app)
 
 - `CigaretteRecord` (`Smoker/CigaretteRecord.swift`) — the sole model, a SwiftData `@Model` (`date`). Keep it CloudKit-compatible: default values on every property, no `unique` attributes, no non-optional relationships.

@@ -10,7 +10,6 @@ Přehled možných vylepšení appky Smoker. Řazeno zhruba podle dopadu; polož
 
 ## 🟡 Widget a rychlé akce
 
-- [ ] **Rychlé „+1" bez otevření appky** — `AppIntent` pro tlačítko ve widgetu / Control Center / Lock Screen. Store už je v App Group kontejneru, takže intent může zapisovat přímo do SwiftData (pozor: widget pak potřebuje model; dnes čte jen snapshot z `UserDefaults`).
 - [ ] **Další velikosti widgetu** — Lock Screen (`accessoryCircular`/`accessoryInline`), případně medium se sloupcovým grafem týdne.
 - [ ] **Widget se při změně nastavení překresluje při každém kroku stepperu** (`SettingsView.onChange`) — drobnost, případně debounce.
 
@@ -31,6 +30,7 @@ Přehled možných vylepšení appky Smoker. Řazeno zhruba podle dopadu; polož
 
 ## ✅ Hotovo
 
+- [x] **Rychlé „+1" bez otevření appky** — `AddCigaretteIntent` (`Shared/`) + tlačítko ve widgetu; extension zapisuje do sdíleného SwiftData store bez CloudKitu, změny do iCloudu odešle aplikace.
 - [x] **Haptika** — `.sensoryFeedback` místo ručního `UIImpactFeedbackGenerator` v `CounterView`; spouští se jen z tlačítek (ne při změně z CloudKit syncu); přidání cigarety nad denní limit dává `.warning`.
 - [x] **Ruční CloudKit sync** nahrazen SwiftData + CloudKit (`ModelConfiguration(cloudKitDatabase:)`); odpadly riziko přepsání dat cloudem, chybějící stránkování i `SmokeViewModel` (commit `8287362`).
 - [x] **Force-unwrap `UserDefaults(suiteName:)!`** — nahrazeno `UserDefaults.smoker` s fallbackem.
