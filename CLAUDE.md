@@ -26,6 +26,11 @@ xcodebuild -list -project Smoker.xcodeproj
 
 There are no automated tests in this repo. Verify changes by building and running in the simulator/Xcode.
 
+## Git
+
+- Remote `origin`: `https://github.com/zdepodany/smoker-ios.git` (GitHub).
+- `main` je hlavní větev (sleduje `origin/main`); práce probíhá na feature větvích (např. `widgets`) a do `main` se mergují přes pull request.
+
 ## Architecture
 
 Two targets share data through an App Group:
