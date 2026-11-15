@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+
+# JetBrains IDE
+.idea/
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+.build/
+
+# Claude Code
+.claude/settings.local.json

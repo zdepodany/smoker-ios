@@ -1,0 +1,45 @@
+# ROADMAP.md
+
+Přehled možných vylepšení appky Smoker. Řazeno zhruba podle dopadu; položky se odškrtávají, jak je odbavujeme.
+
+## 🔴 Před vydáním na App Store
+
+- [ ] **`aps-environment` = `development`** v `Smoker.entitlements` — před App Store buildem přepnout na `production`.
+- [ ] **Deploy CloudKit schématu do produkce** — SwiftData si schéma vytváří jen v development prostředí; v CloudKit Console udělat „Deploy Schema to Production". Starý record type `CigaretteRecord` (z ruční synchronizace) lze smazat.
+- [ ] **Ověřit sync na dvou zařízeních** — přechod na SwiftData + CloudKit zatím nebyl vyzkoušený za běhu (přidání / úprava / smazání, offline → online).
+
+## 🟡 Widget a rychlé akce
+
+- [ ] **Další velikosti widgetu** — Lock Screen (`accessoryCircular`/`accessoryInline`), případně medium se sloupcovým grafem týdne.
+- [ ] **Widget se při změně nastavení překresluje při každém kroku stepperu** (`SettingsView.onChange`) — drobnost, případně debounce.
+
+## 🟢 Statistiky a UX
+
+- [ ] **Další statistiky** — porovnání s předchozím týdnem/měsícem, nejhorší hodina dne, série dní pod limitem (streak).
+- [ ] **Výběr jiného období** — procházení minulých týdnů/měsíců (dnes jen aktuální týden / měsíc).
+- [ ] **„Smazat vše" v Nastavení** s potvrzovacím dialogem (po přechodu na SwiftData by to bylo `modelContext.delete(model:)`) — nebo to vědomě nedělat.
+- [ ] **Text „Naposledy před…"** v `CounterView` nahradit `RelativeDateTimeFormatter` / `Text(date, style: .relative)` místo ručního skládání českých tvarů.
+- [ ] **Nastavení se nesynchronizuje mezi zařízeními** (limit, cena, balení) — řešitelné přes `NSUbiquitousKeyValueStore`.
+
+## 🔵 Kvalita a budoucnost
+
+- [ ] **Accessibility** — zatím jen `accessibilityIdentifier` pro testy, ne pro VoiceOver. Appka, co se tváří jako nativní Apple produkt, by měla mít pořádný VoiceOver a Dynamic Type (hlavně velké číslo v `CounterView` a graf).
+- [ ] **Lokalizace** — texty natvrdo v češtině v kódu, ne přes `Localizable.xcstrings`. Pro víc jazyků přepsat na lokalizační klíče.
+- [ ] **Testy** — žádné. Dobré kandidáty: seskupování v `HistoryView.months`, výpočty ve `StatsView` (období, průměr, útrata), snapshot pro widget (`WidgetSnapshot`, půlnoc).
+- [ ] **Výkon při velkém počtu záznamů** — `CounterView.todayCount`, `ContentView.onChange(of: records.map(\.date))` a seskupování ve `StatsView`/`HistoryView` procházejí všechny záznamy při každém překreslení. Pro stovky záznamů zanedbatelné; při tisících přejít na `@Query` s predikátem na dnešek / vybrané období.
+
+## ✅ Hotovo
+
+- [x] **Control Center ovládací prvek „+1"** — `AddCigaretteControl` (`SmokerWidget/`) volá sdílený `AddCigaretteIntent`; lze přidat i na Lock Screen / Action button.
+- [x] **Rychlé „+1" bez otevření appky** — `AddCigaretteIntent` (`Shared/`) + tlačítko ve widgetu; extension zapisuje do sdíleného SwiftData store bez CloudKitu, změny do iCloudu odešle aplikace.
+- [x] **Haptika** — `.sensoryFeedback` místo ručního `UIImpactFeedbackGenerator` v `CounterView`; spouští se jen z tlačítek (ne při změně z CloudKit syncu); přidání cigarety nad denní limit dává `.warning`.
+- [x] **Ruční CloudKit sync** nahrazen SwiftData + CloudKit (`ModelConfiguration(cloudKitDatabase:)`); odpadly riziko přepsání dat cloudem, chybějící stránkování i `SmokeViewModel` (commit `8287362`).
+- [x] **Force-unwrap `UserDefaults(suiteName:)!`** — nahrazeno `UserDefaults.smoker` s fallbackem.
+- [x] **Mrtvý `resetAll()`** — odstraněn spolu s view modelem.
+- [x] **Widget zobrazuje skutečný počet** dnešních cigaret vůči limitu (snapshot z App Group), ne šablonu.
+- [x] **Statistiky** — souhrn (počet, průměr, krabičky, útrata) za vybrané období; měsíc = kalendářní měsíc; formátování přes `.currency` / `.number`.
+- [x] **Modernizace SwiftUI** — `NavigationStack`, `Tab`, `.topBarTrailing`, `Button` místo `onTapGesture`, sloučené sheety pro přidání/úpravu času, `DateFormatter` nahrazen `Text(date, format:)`.
+
+---
+
+*Původně vygenerováno na základě code review 2026-08-02, přepsáno po přechodu na SwiftData 2026-11-15.*

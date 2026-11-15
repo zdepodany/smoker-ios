@@ -1,5 +1,6 @@
 import SwiftUI
 import Charts
+import SwiftData
 
 private struct StatsChartData: Identifiable, Equatable {
     let id: Date
@@ -16,7 +17,10 @@ private struct StatsChartData: Identifiable, Equatable {
 }
 
 struct StatsView: View {
-    @ObservedObject var viewModel: SmokeViewModel
+    @Query private var records: [CigaretteRecord]
+    @AppStorage("DailyLimit", store: .smoker) private var dailyLimit = 10
+    @AppStorage("PackPrice", store: .smoker) private var packPrice = 120.0
+    @AppStorage("CigarettesPerPack", store: .smoker) private var cigarettesPerPack = 20
     @State private var selectedPeriod: Period = .week
 
     enum Period: String, CaseIterable, Identifiable {
@@ -26,8 +30,15 @@ struct StatsView: View {
         var id: String { self.rawValue }
     }
 
+    /// Počet cigaret podle dne – seskupeno jednou, ne filtrováním pro každý sloupec grafu.
+    private var countsByDay: [Date: Int] {
+        let calendar = Calendar.current
+        return Dictionary(grouping: records) { calendar.startOfDay(for: $0.date) }.mapValues(\.count)
+    }
+
     private var chartData: [StatsChartData] {
         let calendar = Calendar.current
+        let countsByDay = countsByDay
         let today = calendar.startOfDay(for: Date())
         switch selectedPeriod {
         case .week:
@@ -35,22 +46,25 @@ struct StatsView: View {
                 calendar.date(byAdding: .day, value: -offset, to: today)
             }.reversed()
             let data = days.map { day -> StatsChartData in
-                let count = viewModel.records(for: day).count
+                let count = countsByDay[day] ?? 0
                 let label = DateFormatter.shortDayFormatter.string(from: day)
                 return StatsChartData(label: label, count: count, date: day)
             }
             return Array(data)
         case .month:
-            guard let start = calendar.date(byAdding: .day, value: -29, to: today) else { return [] }
-            let days = (0..<30).compactMap { offset -> Date? in
+            // Kalendářní měsíc: od 1. dne do dneška.
+            guard let start = calendar.dateInterval(of: .month, for: today)?.start,
+                  let dayCount = calendar.dateComponents([.day], from: start, to: today).day else { return [] }
+            let days = (0...dayCount).compactMap { offset -> Date? in
                 calendar.date(byAdding: .day, value: offset, to: start)
             }
-            let data = days.map { day -> StatsChartData in
-                let count = viewModel.records(for: day).count
-                let label = DateFormatter.dayOfMonthFormatter.string(from: day)
-                return StatsChartData(label: label, count: count, date: day)
+            return days.map { day in
+                StatsChartData(
+                    label: DateFormatter.dayOfMonthFormatter.string(from: day),
+                    count: countsByDay[day] ?? 0,
+                    date: day
+                )
             }
-            return Array(data)
         }
     }
 
@@ -62,15 +76,13 @@ struct StatsView: View {
         return Double(total) / Double(chartData.count)
     }
     
-    private var totalCigarettes: Int {
-        viewModel.records.count
-    }
+    /// Krabičky a útrata se počítají za vybrané období, stejně jako celkový počet.
     private var totalPacks: Double {
-        guard viewModel.cigarettesPerPack > 0 else { return 0 }
-        return Double(totalCigarettes) / Double(viewModel.cigarettesPerPack)
+        guard cigarettesPerPack > 0 else { return 0 }
+        return Double(total) / Double(cigarettesPerPack)
     }
     private var totalSpent: Double {
-        totalPacks * viewModel.packPrice
+        totalPacks * packPrice
     }
 
     var body: some View {
@@ -95,9 +107,9 @@ struct StatsView: View {
                             .foregroundStyle({
                                 if datapoint.count == 0 {
                                     Color.gray.opacity(0.1)
-                                } else if datapoint.count < Int(viewModel.dailyLimit) {
+                                } else if datapoint.count < Int(dailyLimit) {
                                     Color.green.opacity(0.7)
-                                } else if datapoint.count == Int(viewModel.dailyLimit) {
+                                } else if datapoint.count == Int(dailyLimit) {
                                     Color.orange
                                 } else {
                                     Color.red
@@ -129,7 +141,7 @@ struct StatsView: View {
                 .listRowBackground(Color.clear)
             }
 
-            Section(header: Text("Souhrn")) {
+            Section(header: Text(selectedPeriod == .week ? "Souhrn za posledních 7 dní" : "Souhrn za tento měsíc")) {
                 HStack {
                     Text("Celkem")
                     Spacer()
@@ -138,17 +150,17 @@ struct StatsView: View {
                 HStack {
                     Text("Průměr/den")
                     Spacer()
-                    Text(String(format: "%.1f", average))
+                    Text(average, format: .number.precision(.fractionLength(1)))
                 }
                 HStack {
-                    Text("Prokouřené peníze")
+                    Text("Útrata")
                     Spacer()
-                    Text(String(format: "%.0f Kč", totalSpent))
+                    Text(totalSpent, format: .currency(code: "CZK").precision(.fractionLength(0)))
                 }
                 HStack {
                     Text("Počet krabiček")
                     Spacer()
-                    Text(String(format: "%.2f", totalPacks))
+                    Text(totalPacks, format: .number.precision(.fractionLength(2)))
                 }
             }
         }
@@ -175,6 +187,7 @@ fileprivate extension DateFormatter {
 }
 
 #Preview {
-    StatsView(viewModel: SmokeViewModel())
+    StatsView()
+        .modelContainer(for: CigaretteRecord.self, inMemory: true)
 }
 
