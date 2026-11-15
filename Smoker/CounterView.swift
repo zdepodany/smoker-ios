@@ -8,6 +8,9 @@ struct CounterView: View {
     @AppStorage("DailyLimit", store: .smoker) private var dailyLimit = 10
     @AppStorage("IsDailyLimitEnabled", store: .smoker) private var isDailyLimitEnabled = true
     @State private var now: Date = Date()
+    @State private var addFeedback = 0
+    @State private var removeFeedback = 0
+    @State private var limitExceededFeedback = 0
     private let timer = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
     private var todayCount: Int {
@@ -60,14 +63,6 @@ struct CounterView: View {
         }
     }
     
-    // MARK: - Haptic helper
-    private func triggerHaptic() {
-#if canImport(UIKit)
-        let generator = UIImpactFeedbackGenerator(style: .light)
-        generator.impactOccurred()
-#endif
-    }
-
     var body: some View {
         VStack {
             Spacer()
@@ -90,7 +85,7 @@ struct CounterView: View {
             HStack(spacing: 16) {
                 if todayCount > 0 {
                     Button(action: {
-                        triggerHaptic()
+                        removeFeedback += 1
                         if let last = records.first { modelContext.delete(last) }
                     }) {
                         HStack {
@@ -108,7 +103,11 @@ struct CounterView: View {
                 }
                 
                 Button(action: {
-                    triggerHaptic()
+                    if isDailyLimitEnabled && dailyLimit > 0 && todayCount + 1 > dailyLimit {
+                        limitExceededFeedback += 1
+                    } else {
+                        addFeedback += 1
+                    }
                     modelContext.insert(CigaretteRecord())
                 }) {
                     HStack {
@@ -129,6 +128,9 @@ struct CounterView: View {
                 value: todayCount
             )
         }
+        .sensoryFeedback(.impact(weight: .light), trigger: addFeedback)
+        .sensoryFeedback(.impact(weight: .light), trigger: removeFeedback)
+        .sensoryFeedback(.warning, trigger: limitExceededFeedback)
         .onReceive(timer) { value in
             now = value
         }

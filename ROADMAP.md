@@ -19,7 +19,6 @@ Přehled možných vylepšení appky Smoker. Řazeno zhruba podle dopadu; polož
 - [ ] **Další statistiky** — porovnání s předchozím týdnem/měsícem, nejhorší hodina dne, série dní pod limitem (streak).
 - [ ] **Výběr jiného období** — procházení minulých týdnů/měsíců (dnes jen aktuální týden / měsíc).
 - [ ] **„Smazat vše" v Nastavení** s potvrzovacím dialogem (po přechodu na SwiftData by to bylo `modelContext.delete(model:)`) — nebo to vědomě nedělat.
-- [ ] **`.sensoryFeedback`** místo ručního `UIImpactFeedbackGenerator` v `CounterView` (nativnější, bez `canImport(UIKit)`).
 - [ ] **Text „Naposledy před…"** v `CounterView` nahradit `RelativeDateTimeFormatter` / `Text(date, style: .relative)` místo ručního skládání českých tvarů.
 - [ ] **Nastavení se nesynchronizuje mezi zařízeními** (limit, cena, balení) — řešitelné přes `NSUbiquitousKeyValueStore`.
 
@@ -32,6 +31,7 @@ Přehled možných vylepšení appky Smoker. Řazeno zhruba podle dopadu; polož
 
 ## ✅ Hotovo
 
+- [x] **Haptika** — `.sensoryFeedback` místo ručního `UIImpactFeedbackGenerator` v `CounterView`; spouští se jen z tlačítek (ne při změně z CloudKit syncu); přidání cigarety nad denní limit dává `.warning`.
 - [x] **Ruční CloudKit sync** nahrazen SwiftData + CloudKit (`ModelConfiguration(cloudKitDatabase:)`); odpadly riziko přepsání dat cloudem, chybějící stránkování i `SmokeViewModel` (commit `8287362`).
 - [x] **Force-unwrap `UserDefaults(suiteName:)!`** — nahrazeno `UserDefaults.smoker` s fallbackem.
 - [x] **Mrtvý `resetAll()`** — odstraněn spolu s view modelem.
