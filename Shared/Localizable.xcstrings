@@ -92,6 +92,24 @@
         }
       }
     },
+    "common.ok" : {
+      "comment" : "Tlačítko OK v alertu",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
     "counter.accessibility.label" : {
       "comment" : "VoiceOver popisek dnešního počtu (app i widget)",
       "extractionState" : "manual",
@@ -556,6 +574,132 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Time"
+          }
+        }
+      }
+    },
+    "settings.deleteAll.button" : {
+      "comment" : "Nastavení: tlačítko pro smazání všech záznamů",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat všechna data"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete All Data"
+          }
+        }
+      }
+    },
+    "settings.deleteAll.confirm" : {
+      "comment" : "Potvrzovací dialog: tlačítko",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat vše"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete All"
+          }
+        }
+      }
+    },
+    "settings.deleteAll.error.message" : {
+      "comment" : "Alert při selhání mazání: zpráva",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkus to prosím znovu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please try again."
+          }
+        }
+      }
+    },
+    "settings.deleteAll.error.title" : {
+      "comment" : "Alert při selhání mazání: nadpis",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data se nepodařilo smazat"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Delete Data"
+          }
+        }
+      }
+    },
+    "settings.deleteAll.footer" : {
+      "comment" : "Nastavení: poznámka pod tlačítkem Smazat všechna data",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smaže všechny zaznamenané cigarety, i na ostatních zařízeních s iCloudem."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletes every recorded cigarette, including on your other devices using iCloud."
+          }
+        }
+      }
+    },
+    "settings.deleteAll.message" : {
+      "comment" : "Potvrzovací dialog: zpráva",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny záznamy budou trvale smazány. Tuto akci nelze vrátit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All records will be permanently deleted. This can't be undone."
+          }
+        }
+      }
+    },
+    "settings.deleteAll.title" : {
+      "comment" : "Potvrzovací dialog: nadpis",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat všechna data?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete all data?"
           }
         }
       }

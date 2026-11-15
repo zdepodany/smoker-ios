@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 import WidgetKit
 
@@ -7,6 +8,9 @@ struct SettingsView: View {
     @AppStorage("PackPrice", store: .smoker) private var packPrice = 120.0
     @AppStorage("CigarettesPerPack", store: .smoker) private var cigarettesPerPack = 20
     @FocusState private var priceFieldFocused: Bool
+    @Environment(\.modelContext) private var modelContext
+    @State private var isConfirmingDeleteAll = false
+    @State private var isShowingDeleteError = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Při Reduce Motion se řádky jen prolnou, neposouvají se.
@@ -80,6 +84,31 @@ struct SettingsView: View {
                 .accessibilityIdentifier("CigarettesPerPackStepper")
                 .padding(.vertical, 2)
             }
+
+            Section(footer: Text("settings.deleteAll.footer")) {
+                Button("settings.deleteAll.button", role: .destructive) {
+                    isConfirmingDeleteAll = true
+                }
+                .accessibilityIdentifier("DeleteAllButton")
+                .alert("settings.deleteAll.title", isPresented: $isConfirmingDeleteAll) {
+                    Button("common.cancel", role: .cancel) {}
+                    Button("settings.deleteAll.confirm", role: .destructive) {
+                        // Snapshot widgetu se přepíše v ContentView po změně záznamů.
+                        do {
+                            try modelContext.delete(model: CigaretteRecord.self)
+                        } catch {
+                            isShowingDeleteError = true
+                        }
+                    }
+                } message: {
+                    Text("settings.deleteAll.message")
+                }
+            }
+        }
+        .alert("settings.deleteAll.error.title", isPresented: $isShowingDeleteError) {
+            Button("common.ok", role: .cancel) {}
+        } message: {
+            Text("settings.deleteAll.error.message")
         }
         .navigationTitle("tab.settings")
         // Klávesnice jde zavřít tažením seznamu i tlačítkem „Hotovo“ v liště (decimalPad nemá Return;
