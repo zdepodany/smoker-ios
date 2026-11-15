@@ -1,15 +1,23 @@
 import SwiftUI
+import SwiftData
 import Combine
 
 struct CounterView: View {
-    @ObservedObject var viewModel: SmokeViewModel
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \CigaretteRecord.date, order: .reverse) private var records: [CigaretteRecord]
+    @AppStorage("DailyLimit", store: .smoker) private var dailyLimit = 10
+    @AppStorage("IsDailyLimitEnabled", store: .smoker) private var isDailyLimitEnabled = true
     @State private var now: Date = Date()
     private let timer = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
+    private var todayCount: Int {
+        records.filter { Calendar.current.isDateInToday($0.date) }.count
+    }
+
     private var countColor: Color {
-        guard viewModel.isDailyLimitEnabled else { return .primary }
-        let count = viewModel.todayCount
-        let limit = viewModel.dailyLimit
+        guard isDailyLimitEnabled else { return .primary }
+        let count = todayCount
+        let limit = dailyLimit
         guard limit > 0 else { return .primary }
         let percent = Double(count) / Double(limit)
         switch percent {
@@ -23,7 +31,7 @@ struct CounterView: View {
     }
     
     private var lastCigaretteDate: Date? {
-        viewModel.records.sorted(by: { $0.date > $1.date }).first?.date
+        records.first?.date
     }
     
     private var timeSinceLastCigarette: String? {
@@ -63,14 +71,14 @@ struct CounterView: View {
     var body: some View {
         VStack {
             Spacer()
-            Text("\(viewModel.todayCount)")
+            Text("\(todayCount)")
                 .font(.system(size: 80, weight: .bold, design: .rounded))
                 .foregroundColor(countColor)
-                .contentTransition(.numericText(value: Double(viewModel.todayCount)))
-                .animation(.easeInOut(duration: 0.3), value: viewModel.todayCount)
+                .contentTransition(.numericText(value: Double(todayCount)))
+                .animation(.easeInOut(duration: 0.3), value: todayCount)
             
             // NOVÉ: decentní text s časem od poslední cigarety
-            if viewModel.allTimeCount > 0, let since = timeSinceLastCigarette {
+            if !records.isEmpty, let since = timeSinceLastCigarette {
                 Text(since)
                     .font(.footnote)
                     .foregroundColor(.secondary)
@@ -80,10 +88,10 @@ struct CounterView: View {
             
             Spacer()
             HStack(spacing: 16) {
-                if viewModel.todayCount > 0 {
+                if todayCount > 0 {
                     Button(action: {
                         triggerHaptic()
-                        viewModel.removeLastCigarette()
+                        if let last = records.first { modelContext.delete(last) }
                     }) {
                         HStack {
                             Image(systemName: "minus.circle.fill")
@@ -101,7 +109,7 @@ struct CounterView: View {
                 
                 Button(action: {
                     triggerHaptic()
-                    viewModel.addCigarette()
+                    modelContext.insert(CigaretteRecord())
                 }) {
                     HStack {
                         Image(systemName: "plus.circle.fill")
@@ -118,7 +126,7 @@ struct CounterView: View {
             .padding()
             .animation(
                 .spring(response: 0.4, dampingFraction: 0.5, blendDuration: 0.3),
-                value: viewModel.todayCount
+                value: todayCount
             )
         }
         .onReceive(timer) { value in
@@ -128,5 +136,6 @@ struct CounterView: View {
 }
 
 #Preview {
-    CounterView(viewModel: SmokeViewModel())
+    CounterView()
+        .modelContainer(for: CigaretteRecord.self, inMemory: true)
 }

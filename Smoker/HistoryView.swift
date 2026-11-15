@@ -1,28 +1,25 @@
 import SwiftUI
+import SwiftData
 
 struct HistoryView: View {
-    @ObservedObject var viewModel: SmokeViewModel
+    @Environment(\.modelContext) private var modelContext
+    @Query private var records: [CigaretteRecord]
 
     @State private var showingAddSheet = false
-    @State private var newCigaretteDate: Date = Date()
-    
+
     var body: some View {
         List {
-            ForEach(groupedByMonth.keys.sorted(by: >), id: \.self) { monthStart in
-                let daysDict = groupedByMonth[monthStart]!
-                Section(header: Text(monthFormatter.string(from: monthStart))) {
-                    ForEach(daysDict.keys.sorted(by: >), id: \.self) { dayStart in
-                        NavigationLink(destination: DayDetailView(
-                            date: dayStart,
-                            records: daysDict[dayStart] ?? [],
-                            viewModel: viewModel
-                        )) {
+            ForEach(months, id: \.start) { month in
+                Section(header: Text(month.start, format: .dateTime.month(.wide).year())) {
+                    ForEach(month.days, id: \.start) { day in
+                        NavigationLink {
+                            DayDetailView(date: day.start)
+                        } label: {
                             HStack {
-                                Text(dayFormatter.string(from: dayStart))
-                                    .foregroundColor(.primary)
+                                Text(day.start, format: .dateTime.day().month(.wide))
                                 Spacer()
-                                Text("\(daysDict[dayStart]?.count ?? 0)")
-                                    .foregroundColor(.secondary)
+                                Text("\(day.count)")
+                                    .foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -32,9 +29,8 @@ struct HistoryView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("Historie")
         .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
+            ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    newCigaretteDate = Date()
                     showingAddSheet = true
                 } label: {
                     Label("Přidat", systemImage: "plus")
@@ -42,95 +38,78 @@ struct HistoryView: View {
             }
         }
         .sheet(isPresented: $showingAddSheet) {
-            NavigationView {
-                Form {
-                    Section(header: Text("Přidat cigaretu")) {
-                        DatePicker("Čas", selection: $newCigaretteDate, displayedComponents: [.date, .hourAndMinute])
-                    }
-                }
-                .navigationTitle("Přidat cigaretu")
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Přidat") {
-                            viewModel.addCigarette(at: newCigaretteDate)
-                            showingAddSheet = false
-                        }
-                    }
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Zrušit") {
-                            showingAddSheet = false
-                        }
-                    }
-                }
+            RecordDateSheet(
+                title: "Přidat cigaretu",
+                confirmTitle: "Přidat",
+                initialDate: .now
+            ) { date in
+                modelContext.insert(CigaretteRecord(date: date))
             }
         }
     }
-    
-    /// Slouží ke skupinování záznamů podle měsíce -> dne -> záznamy
-    private var groupedByMonth: [Date: [Date: [CigaretteRecord]]] {
+
+    private struct Day { let start: Date; let count: Int }
+    private struct Month { let start: Date; let days: [Day] }
+
+    /// Záznamy seskupené měsíc → den, od nejnovějšího.
+    private var months: [Month] {
         let calendar = Calendar.current
-        let groups = Dictionary(grouping: viewModel.records) { record in
-            calendar.startOfDay(for: record.date)
+        let perDay = Dictionary(grouping: records) { calendar.startOfDay(for: $0.date) }.mapValues(\.count)
+        let perMonth = Dictionary(grouping: perDay.keys) { day in
+            calendar.dateInterval(of: .month, for: day)?.start ?? day
         }
-        var months: [Date: [Date: [CigaretteRecord]]] = [:]
-        for (day, records) in groups {
-            let month = calendar.date(from: calendar.dateComponents([.year, .month], from: day))!
-            months[month, default: [:]][day] = records.sorted { $0.date > $1.date }
+        return perMonth.keys.sorted(by: >).map { month in
+            Month(
+                start: month,
+                days: (perMonth[month] ?? []).sorted(by: >).map { Day(start: $0, count: perDay[$0] ?? 0) }
+            )
         }
-        return months
-    }
-    
-    private var monthFormatter: DateFormatter {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "cs_CZ")
-        formatter.dateFormat = "LLLL yyyy"
-        return formatter
-    }
-    private var dayFormatter: DateFormatter {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "cs_CZ")
-        formatter.dateFormat = "d. MMMM"
-        return formatter
     }
 }
 
 struct DayDetailView: View {
     let date: Date
-    let records: [CigaretteRecord]
-    @ObservedObject var viewModel: SmokeViewModel
 
-    @State private var editingRecord: CigaretteRecord? = nil
-    @State private var editingDate: Date = Date()
-    @State private var showingEditSheet = false
+    @Environment(\.modelContext) private var modelContext
+    @Query private var records: [CigaretteRecord]
+    @State private var editingRecord: CigaretteRecord?
+
+    init(date: Date) {
+        self.date = date
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: date)
+        let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start
+        _records = Query(
+            filter: #Predicate<CigaretteRecord> { $0.date >= start && $0.date < end },
+            sort: \.date,
+            order: .reverse
+        )
+    }
 
     var body: some View {
         List {
             ForEach(records) { record in
-                HStack {
-                    Text(timeFormatter.string(from: record.date))
-                        .foregroundColor(.primary)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .foregroundColor(.secondary)
-                        .imageScale(.small)
-                        .fontWeight(.semibold)
-                }
-                .contentShape(Rectangle())
-                .onTapGesture {
+                Button {
                     editingRecord = record
-                    editingDate = record.date
-                    showingEditSheet = true
+                } label: {
+                    HStack {
+                        Text(record.date, format: .dateTime.hour().minute())
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .foregroundStyle(.secondary)
+                            .imageScale(.small)
+                            .fontWeight(.semibold)
+                    }
                 }
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                     Button(role: .destructive) {
-                        viewModel.deleteCigarette(record)
+                        modelContext.delete(record)
                     } label: {
                         Label("Odebrat", systemImage: "minus.circle")
                     }
                     Button {
                         editingRecord = record
-                        editingDate = record.date
-                        showingEditSheet = true
                     } label: {
                         Label("Upravit čas", systemImage: "pencil")
                     }
@@ -139,50 +118,61 @@ struct DayDetailView: View {
             }
         }
         .listStyle(.insetGrouped)
-        .navigationTitle(dayTitle)
-        .sheet(isPresented: $showingEditSheet) {
-            NavigationView {
-                Form {
-                    Section(header: Text("Změnit čas cigarety")) {
-                        DatePicker("Čas", selection: $editingDate, displayedComponents: [.date, .hourAndMinute])
-                    }
-                }
-                .navigationTitle("Upravit čas")
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Uložit") {
-                            if let record = editingRecord {
-                                viewModel.updateCigarette(record, to: editingDate)
-                            }
-                            showingEditSheet = false
-                        }
-                    }
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Zrušit") {
-                            showingEditSheet = false
-                        }
-                    }
-                }
+        .navigationTitle(Text(date, format: .dateTime.day().month(.wide).year()))
+        .sheet(item: $editingRecord) { record in
+            RecordDateSheet(
+                title: "Upravit čas",
+                confirmTitle: "Uložit",
+                initialDate: record.date
+            ) { newDate in
+                record.date = newDate
             }
         }
     }
-    
-    private var timeFormatter: DateFormatter {
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        formatter.locale = Locale(identifier: "cs_CZ")
-        return formatter
+}
+
+/// Sdílený formulář pro přidání i úpravu času cigarety.
+private struct RecordDateSheet: View {
+    let title: LocalizedStringKey
+    let confirmTitle: LocalizedStringKey
+    let onSave: (Date) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var date: Date
+
+    init(title: LocalizedStringKey, confirmTitle: LocalizedStringKey, initialDate: Date, onSave: @escaping (Date) -> Void) {
+        self.title = title
+        self.confirmTitle = confirmTitle
+        self.onSave = onSave
+        _date = State(initialValue: initialDate)
     }
-    private var dayTitle: String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "cs_CZ")
-        formatter.dateFormat = "d. MMMM yyyy"
-        return formatter.string(from: date)
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                DatePicker("Čas", selection: $date, displayedComponents: [.date, .hourAndMinute])
+            }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(confirmTitle) {
+                        onSave(date)
+                        dismiss()
+                    }
+                }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Zrušit") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium])
     }
 }
 
 #Preview {
-    NavigationView {
-        HistoryView(viewModel: SmokeViewModel())
+    NavigationStack {
+        HistoryView()
     }
+    .modelContainer(for: CigaretteRecord.self, inMemory: true)
 }

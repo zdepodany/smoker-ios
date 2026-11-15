@@ -1,47 +1,45 @@
 import SwiftUI
+import SwiftData
 
 struct ContentView: View {
-    @StateObject private var viewModel = SmokeViewModel()
-    @State private var selectedTab = 0
-    
+    @Environment(\.scenePhase) private var scenePhase
+    @Query private var records: [CigaretteRecord]
+
     var body: some View {
-        TabView(selection: $selectedTab) {
-            NavigationView {
-                CounterView(viewModel: viewModel)
-                    .navigationTitle("Počítadlo")
+        TabView {
+            Tab("Počítadlo", systemImage: "plus.circle") {
+                NavigationStack {
+                    CounterView()
+                        .navigationTitle("Počítadlo")
+                }
             }
-            .tabItem {
-                Label("Počítadlo", systemImage: "plus.circle")
+            Tab("Statistiky", systemImage: "chart.bar.xaxis") {
+                NavigationStack {
+                    StatsView()
+                }
             }
-            .tag(0)
-            
-            NavigationView {
-                StatsView(viewModel: viewModel)
+            Tab("Historie", systemImage: "clock.arrow.circlepath") {
+                NavigationStack {
+                    HistoryView()
+                }
             }
-            .tabItem {
-                Label("Statistiky", systemImage: "chart.bar.xaxis")
+            Tab("Nastavení", systemImage: "gear") {
+                NavigationStack {
+                    SettingsView()
+                }
             }
-            .tag(1)
-            
-            NavigationView {
-                HistoryView(viewModel: viewModel)
-            }
-            .tabItem {
-                Label("Historie", systemImage: "clock.arrow.circlepath")
-            }
-            .tag(2)
-            
-            NavigationView {
-                SettingsView(viewModel: viewModel)
-            }
-            .tabItem {
-                Label("Nastavení", systemImage: "gear")
-            }
-            .tag(3)
+        }
+        // Jediné místo, které drží widget aktuální – reaguje na změny lokálně i z iCloudu.
+        .onChange(of: records.map(\.date), initial: true) {
+            WidgetSnapshot.update(with: records)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { WidgetSnapshot.update(with: records) }
         }
     }
 }
 
 #Preview {
     ContentView()
+        .modelContainer(for: CigaretteRecord.self, inMemory: true)
 }

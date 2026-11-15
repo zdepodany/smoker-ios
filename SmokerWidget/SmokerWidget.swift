@@ -9,13 +9,9 @@ struct SmokerEntry: TimelineEntry {
     let isLimitEnabled: Bool
 }
 
-/// Čte stejná data jako `SmokeViewModel` ze sdíleného App Group kontejneru.
+/// Čte snapshot dnešního počtu a nastavení ze sdíleného App Group kontejneru (zapisuje je aplikace, viz `WidgetSnapshot`).
 struct Provider: TimelineProvider {
     private static let suiteName = "group.com.zdepodany.smoker"
-
-    private struct StoredRecord: Decodable {
-        let date: Date
-    }
 
     func placeholder(in context: Context) -> SmokerEntry {
         SmokerEntry(date: Date(), todayCount: 3, dailyLimit: 10, isLimitEnabled: true)
@@ -37,13 +33,12 @@ struct Provider: TimelineProvider {
 
     private func currentEntry() -> SmokerEntry {
         let defaults = UserDefaults(suiteName: Self.suiteName)
-        let records = defaults?.data(forKey: "CigaretteRecords")
-            .flatMap { try? JSONDecoder().decode([StoredRecord].self, from: $0) } ?? []
-        let calendar = Calendar.current
-        let today = records.filter { calendar.isDateInToday($0.date) }.count
+        // Snapshot zapisuje aplikace; po půlnoci (jiný den než ve snapshotu) je dnešní počet 0.
+        let snapshotDay = defaults?.object(forKey: "TodayCountDay") as? Date
+        let isFresh = snapshotDay.map { Calendar.current.isDateInToday($0) } ?? false
         return SmokerEntry(
             date: Date(),
-            todayCount: today,
+            todayCount: isFresh ? defaults?.integer(forKey: "TodayCount") ?? 0 : 0,
             dailyLimit: defaults?.object(forKey: "DailyLimit") as? Int ?? 10,
             isLimitEnabled: defaults?.object(forKey: "IsDailyLimitEnabled") as? Bool ?? true
         )

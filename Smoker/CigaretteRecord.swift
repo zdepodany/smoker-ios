@@ -1,6 +1,12 @@
 import Foundation
+import SwiftData
 
-struct CigaretteRecord: Identifiable, Codable {
-    let id: UUID
-    let date: Date
+/// Jediný model aplikace. Výchozí hodnoty a žádné `unique` atributy jsou vyžadované pro synchronizaci přes CloudKit.
+@Model
+final class CigaretteRecord {
+    var date: Date = Date.now
+
+    init(date: Date = .now) {
+        self.date = date
+    }
 }

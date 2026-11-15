@@ -1,8 +1,11 @@
 import SwiftUI
+import WidgetKit
 
 struct SettingsView: View {
-    @ObservedObject var viewModel: SmokeViewModel
-    @State private var showSyncErrorAlert = false
+    @AppStorage("DailyLimit", store: .smoker) private var dailyLimit = 10
+    @AppStorage("IsDailyLimitEnabled", store: .smoker) private var isDailyLimitEnabled = true
+    @AppStorage("PackPrice", store: .smoker) private var packPrice = 120.0
+    @AppStorage("CigarettesPerPack", store: .smoker) private var cigarettesPerPack = 20
     @FocusState private var priceFieldFocused: Bool
 
     // Pomocný formatter pro cenu (Kč)
@@ -18,15 +21,15 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section(header: Text("Denní limit")) {
-                Toggle(isOn: $viewModel.isDailyLimitEnabled) {
+                Toggle(isOn: $isDailyLimitEnabled) {
                     Text("Používat denní limit")
                 }
-                if viewModel.isDailyLimitEnabled {
-                    Stepper(value: $viewModel.dailyLimit, in: 1...100) {
+                if isDailyLimitEnabled {
+                    Stepper(value: $dailyLimit, in: 1...100) {
                         HStack {
                             Text("Denní limit")
                             Spacer()
-                            Text("\(viewModel.dailyLimit)")
+                            Text("\(dailyLimit)")
                                 .monospacedDigit()
                                 .foregroundColor(.accentColor)
                         }
@@ -44,7 +47,7 @@ struct SettingsView: View {
                 HStack {
                     Text("Cena za krabičku")
                     Spacer()
-                    TextField("Cena", value: $viewModel.packPrice, formatter: priceFormatter)
+                    TextField("Cena", value: $packPrice, formatter: priceFormatter)
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
                         .frame(width: 80)
@@ -64,11 +67,11 @@ struct SettingsView: View {
                     Text("Kč")
                         .foregroundColor(.secondary)
                 }
-                Stepper(value: $viewModel.cigarettesPerPack, in: 1...40) {
+                Stepper(value: $cigarettesPerPack, in: 1...40) {
                     HStack {
                         Text("Cigaret v krabičce")
                         Spacer()
-                        Text("\(viewModel.cigarettesPerPack)")
+                        Text("\(cigarettesPerPack)")
                             .monospacedDigit()
                             .foregroundColor(.accentColor)
                     }
@@ -76,42 +79,14 @@ struct SettingsView: View {
                 .accessibilityIdentifier("CigarettesPerPackStepper")
                 .padding(.vertical, 2)
             }
-
-            Section {
-                Button {
-                    viewModel.syncWithCloud()
-                } label: {
-                    if viewModel.isSyncing {
-                        HStack {
-                            ProgressView()
-                            Text("Synchronizuji…")
-                        }
-                    } else if viewModel.syncSuccess == true {
-                        Label("Synchronizováno", systemImage: "checkmark.circle")
-                            .foregroundColor(.accentColor)
-                    } else if viewModel.syncSuccess == false {
-                        Label("Chyba synchronizace", systemImage: "exclamationmark.triangle")
-                            .foregroundColor(.red)
-                    } else {
-                        Label("Synchronizovat s iCloudem", systemImage: "arrow.clockwise.circle")
-                    }
-                }
-                .disabled(viewModel.isSyncing)
-            }
         }
         .navigationTitle("Nastavení")
-        .animation(.default, value: viewModel.isDailyLimitEnabled)
-        .onChange(of: viewModel.syncErrorMessage) { _, newValue in
-            showSyncErrorAlert = newValue != nil
-        }
-        .alert("Chyba synchronizace", isPresented: $showSyncErrorAlert, presenting: viewModel.syncErrorMessage) { _ in
-            Button("OK", role: .cancel) {}
-        } message: { errorMsg in
-            Text(errorMsg)
-        }
+        .animation(.default, value: isDailyLimitEnabled)
+        .onChange(of: dailyLimit) { WidgetCenter.shared.reloadAllTimelines() }
+        .onChange(of: isDailyLimitEnabled) { WidgetCenter.shared.reloadAllTimelines() }
     }
 }
 
 #Preview {
-    SettingsView(viewModel: SmokeViewModel())
+    SettingsView()
 }
