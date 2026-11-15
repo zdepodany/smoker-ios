@@ -8,6 +8,11 @@ private struct StatsChartData: Identifiable, Equatable {
     let count: Int
     let date: Date
 
+    /// Celé datum pro VoiceOver (zkratka dne v ose je pro čtení málo srozumitelná).
+    var accessibilityLabel: String {
+        date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "cs_CZ")))
+    }
+
     init(label: String, count: Int, date: Date) {
         self.label = label
         self.count = count
@@ -19,6 +24,7 @@ private struct StatsChartData: Identifiable, Equatable {
 struct StatsView: View {
     @Query private var records: [CigaretteRecord]
     @AppStorage("DailyLimit", store: .smoker) private var dailyLimit = 10
+    @AppStorage("IsDailyLimitEnabled", store: .smoker) private var isDailyLimitEnabled = true
     @AppStorage("PackPrice", store: .smoker) private var packPrice = 120.0
     @AppStorage("CigarettesPerPack", store: .smoker) private var cigarettesPerPack = 20
     @State private var selectedPeriod: Period = .week
@@ -100,29 +106,45 @@ struct StatsView: View {
 
                     Chart {
                         ForEach(chartData) { datapoint in
+                            let status = LimitStatus(count: datapoint.count, limit: dailyLimit, isEnabled: isDailyLimitEnabled)
                             BarMark(
                                 x: .value("Den", datapoint.label),
                                 y: .value("Počet", datapoint.count)
                             )
-                            .foregroundStyle({
-                                if datapoint.count == 0 {
-                                    Color.gray.opacity(0.1)
-                                } else if datapoint.count < Int(dailyLimit) {
-                                    Color.green.opacity(0.7)
-                                } else if datapoint.count == Int(dailyLimit) {
-                                    Color.orange
-                                } else {
-                                    Color.red
-                                }
-                            }())
+                            .foregroundStyle(datapoint.count == 0 ? Color.gray.opacity(0.1) : (status?.color ?? Color.accentColor))
                             .cornerRadius(6)
                             .annotation(position: .top, alignment: .center, spacing: 2) {
                                 if datapoint.count > 0 {
-                                    Text("\(datapoint.count)")
-                                        .font(.caption2)
-                                        .foregroundColor(.secondary)
+                                    // Nad limitem navíc symbol, aby překročení nebylo poznat jen podle barvy.
+                                    HStack(spacing: 2) {
+                                        if status == .over {
+                                            Image(systemName: LimitStatus.over.symbolName)
+                                                .foregroundStyle(LimitStatus.over.color)
+                                        }
+                                        Text("\(datapoint.count)")
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .font(.caption2)
                                 }
                             }
+                            .accessibilityLabel(datapoint.accessibilityLabel)
+                            .accessibilityValue(
+                                [cigarettesText(datapoint.count), status?.spokenDescription]
+                                    .compactMap { $0 }
+                                    .joined(separator: ", ")
+                            )
+                        }
+
+                        if isDailyLimitEnabled && dailyLimit > 0 {
+                            RuleMark(y: .value("Limit", dailyLimit))
+                                .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                                .foregroundStyle(.secondary)
+                                .annotation(position: .top, alignment: .leading, spacing: 2) {
+                                    Text("Limit \(dailyLimit)")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .accessibilityHidden(true)
                         }
                     }
                     .chartYAxis {
@@ -142,24 +164,16 @@ struct StatsView: View {
             }
 
             Section(header: Text(selectedPeriod == .week ? "Souhrn za posledních 7 dní" : "Souhrn za tento měsíc")) {
-                HStack {
-                    Text("Celkem")
-                    Spacer()
+                LabeledContent("Celkem") {
                     Text("\(total)")
                 }
-                HStack {
-                    Text("Průměr/den")
-                    Spacer()
+                LabeledContent("Průměr/den") {
                     Text(average, format: .number.precision(.fractionLength(1)))
                 }
-                HStack {
-                    Text("Útrata")
-                    Spacer()
+                LabeledContent("Útrata") {
                     Text(totalSpent, format: .currency(code: "CZK").precision(.fractionLength(0)))
                 }
-                HStack {
-                    Text("Počet krabiček")
-                    Spacer()
+                LabeledContent("Počet krabiček") {
                     Text(totalPacks, format: .number.precision(.fractionLength(2)))
                 }
             }

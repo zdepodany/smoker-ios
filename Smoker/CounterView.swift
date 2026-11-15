@@ -17,22 +17,20 @@ struct CounterView: View {
         records.filter { Calendar.current.isDateInToday($0.date) }.count
     }
 
-    private var countColor: Color {
-        guard isDailyLimitEnabled else { return .primary }
-        let count = todayCount
-        let limit = dailyLimit
-        guard limit > 0 else { return .primary }
-        let percent = Double(count) / Double(limit)
-        switch percent {
-        case ..<0.7:
-            return .green
-        case 0.7...1.0:
-            return .orange
-        default:
-            return .red
-        }
+    private var status: LimitStatus? {
+        LimitStatus(count: todayCount, limit: dailyLimit, isEnabled: isDailyLimitEnabled)
     }
-    
+
+    private var countColor: Color {
+        status?.color ?? .primary
+    }
+
+    /// Hodnota pro VoiceOver, např. „7 z 10, blízko limitu“.
+    private var countAccessibilityValue: String {
+        guard let status else { return cigarettesText(todayCount) }
+        return "\(todayCount) z \(dailyLimit), \(status.spokenDescription)"
+    }
+
     private var lastCigaretteDate: Date? {
         records.first?.date
     }
@@ -66,12 +64,24 @@ struct CounterView: View {
     var body: some View {
         VStack {
             Spacer()
-            Text("\(todayCount)")
-                .font(.system(size: 80, weight: .bold, design: .rounded))
-                .foregroundColor(countColor)
-                .contentTransition(.numericText(value: Double(todayCount)))
-                .animation(.easeInOut(duration: 0.3), value: todayCount)
-            
+            VStack(spacing: 4) {
+                Text("\(todayCount)")
+                    .font(.system(size: 80, weight: .bold, design: .rounded))
+                    .foregroundColor(countColor)
+                    .contentTransition(.numericText(value: Double(todayCount)))
+                    .animation(.easeInOut(duration: 0.3), value: todayCount)
+
+                // Stav vůči limitu nesený i textem a ikonou, ne jen barvou.
+                if let status {
+                    Label("z \(dailyLimit) dnes", systemImage: status.symbolName)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(status.color)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Dnes vykouřeno")
+            .accessibilityValue(countAccessibilityValue)
+
             // NOVÉ: decentní text s časem od poslední cigarety
             if !records.isEmpty, let since = timeSinceLastCigarette {
                 Text(since)
