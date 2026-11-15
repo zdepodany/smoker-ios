@@ -1,0 +1,42 @@
+{
+  "fill" : {
+    "linear-gradient" : [
+      "display-p3:1.00000,0.63991,0.38548,1.00000",
+      "display-p3:0.96783,0.37242,0.13179,1.00000"
+    ]
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "fill" : {
+            "solid" : "display-p3:0.96783,0.93322,0.70187,1.00000"
+          },
+          "image-name" : "s.svg",
+          "name" : "s",
+          "position" : {
+            "scale" : 0.84,
+            "translation-in-points" : [
+              -3,
+              0
+            ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.3
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : "shared"
+  }
+}
