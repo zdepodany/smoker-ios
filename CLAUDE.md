@@ -12,7 +12,7 @@ Smoker is an iOS app (SwiftUI, iOS 26.0+) for tracking cigarette consumption, wi
 
 ## Build & run
 
-This is a plain Xcode project (no SPM/CocoaPods/Carthage) — `Smoker.xcodeproj`, no `.xcworkspace`. There are no checked-in schemes, no test targets, and no CI config in this repo.
+This is a plain Xcode project (no SPM/CocoaPods/Carthage) — `Smoker.xcodeproj`, no `.xcworkspace`. Shared schemes `Smoker` and `SmokerWidgetExtension` are checked in (`Smoker.xcodeproj/xcshareddata/xcschemes/`); there are no test targets and no CI config in this repo.
 
 Common commands:
 
@@ -20,7 +20,7 @@ Common commands:
 # Build the main app for the simulator
 xcodebuild -project Smoker.xcodeproj -scheme Smoker -destination 'generic/platform=iOS Simulator' build
 
-# List available schemes/targets if the above scheme name doesn't resolve
+# List available schemes and targets
 xcodebuild -list -project Smoker.xcodeproj
 ```
 
@@ -30,6 +30,7 @@ There are no automated tests in this repo. Verify changes by building and runnin
 
 - Remote `origin`: `https://github.com/zdepodany/smoker-ios.git` (GitHub).
 - `main` je hlavní větev (sleduje `origin/main`); práce probíhá na feature větvích (např. `widgets`) a do `main` se mergují přes pull request.
+- **Commit messages: odteď výhradně [Conventional Commits](https://www.conventionalcommits.org/) v angličtině** — `<type>(<scope>): <summary>` v rozkazovacím způsobu, malým písmenem, bez tečky na konci (např. `feat(widget): add medium widget with weekly chart`, `fix(stats): correct monthly average`). Typy: `feat`, `fix`, `refactor`, `perf`, `docs`, `style`, `test`, `build`, `chore`. Starší české commity v historii se nepřepisují.
 
 ## Architecture
 
